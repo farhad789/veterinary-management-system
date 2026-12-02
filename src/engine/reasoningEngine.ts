@@ -123,6 +123,27 @@ export function extractFacts(input: ClinicalInput): Fact[] {
     }
   }
 
+  // Implied general facts — rules key on the general sign, users report the specific one
+  const signFacts = new Set(facts.filter(f => f.category === 'clinical_sign').map(f => f.name));
+  const impliedSigns: Array<[string, string]> = [
+    ['bloody_diarrhea', 'diarrhea'],
+    ['watery_diarrhea', 'diarrhea'],
+    ['mucoid_diarrhea', 'diarrhea'],
+  ];
+  for (const [specific, general] of impliedSigns) {
+    if (signFacts.has(specific) && !signFacts.has(general)) {
+      const signDef = clinicalSigns.find(s => s.name === general);
+      facts.push({
+        id: `fact_${idx++}`,
+        name: general,
+        label: signDef?.label || general,
+        value: true,
+        source: 'inferred',
+        category: 'clinical_sign',
+      });
+    }
+  }
+
   // Lab findings → facts
   if (input.labFindings) {
     for (const [labName, labValue] of Object.entries(input.labFindings)) {
