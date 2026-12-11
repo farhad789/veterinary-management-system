@@ -2,42 +2,42 @@
 
 ## Product intent & audience
 
-- Veterinary management & diagnostic system (branded **VetRay**) focused on canine cases.
+- Veterinary management & diagnostic system (working name: VetRay) focused on canine cases.
 - Diagnostic reasoning engine takes checked symptoms/signs and produces a diagnosis with confidence scoring (low → moderate → moderate-to-high → high).
-- Landing page is explicitly oriented toward **client acquisition**: convincing vets/practices of product value.
-- Claimed product scale surfaced on landing: 50+ diseases, 100+ clinical rules, 7 languages, 24/7 availability.
-- Audience: veterinarians or veterinary staff entering clinical signs and reviewing engine output; landing targets prospective users.
+- Audience: veterinarians or veterinary staff entering clinical signs and reviewing engine output.
+- Marketing/acquisition is also a goal: the public landing page targets client acquisition (hero, social proof, benefits, CTAs).
 
 ## Brand personality & voice
 
-- Clinical, transparent, benefit-focused. Product is consistently called "VetRay" in marketing copy.
-- Marketing content uses quantified credibility (stats row) and structured benefit storytelling.
+- Not yet explicitly defined; assistant communicates in a clear, clinical, and transparent tone.
+- Landing page voice: benefit-oriented, trust-building, CTA-driven ("Try it free today").
 
 ## Visual design & UX direction
 
-- **Landing page** (`LandingPage.tsx`) structure:
-  - Strong hero section.
-  - Stats row: 50+ diseases, 100+ clinical rules, 7 languages, 24/7.
-  - Four-step "How It Works" section.
-  - "Why VetRay?" benefits grid.
-  - Clear CTAs: trial signup and login.
-- App workflow: symptom entry via checkboxes (e.g., "bloody diarrhea", "vomiting", "lethargy", "fever").
+- Landing page structure (LandingPage.tsx, synced from GitHub main):
+  - Strong hero with headline and prominent trial/login buttons.
+  - Stats row: 50+ diseases, 100+ clinical rules, 7 languages, 24/7 access.
+  - "How It Works": 4 steps from clinical data entry to ranked hypotheses.
+  - "Why VetRay?" benefits: explainable reasoning, time savings, multi-language support, role-based paths.
+  - Clear CTAs throughout plus a final "Try it free today" section.
+- Multi-language is a product-level feature (landing page advertises 7 languages; role-based paths exist).
+- App is viewable via a preview pane in the development environment.
 - No explicit design system, palette, or typography documented yet.
 
 ## Decisions, constraints & rationale
 
 - **Framework:** Vite + React.
+- **Source of truth:** GitHub `farhad789/veterinary-management-system` main branch is synced into the workspace; local file fingerprints are compared against latest commit to detect drift.
 - **Tests:** 15-test suite for the diagnostic reasoning engine; run through Vite pipeline (not standalone runner) so path aliases resolve correctly.
 - **Test result field:** results use `pass`, not `passed` — scripts must check the correct field name.
-- **Fact extraction:** general facts are inferred from specific variants (`bloody_diarrhea`, `watery_diarrhea`, `mucous_diarrhea` → `diarrhea`); added to fix parvovirus rules PV-002/PV-003 requiring the general "diarrhea" fact.
-- **Diagnostic rules:** rule IDs like PV-002, PV-003 (PV = parvovirus); rules fire on matched facts and contribute to confidence scoring.
-- **Sync workflow:** local changes are synced to GitHub main via Bolt's GitHub sync; GitHub → local sync is done by fetching individual files (workspace cannot run git commands). Landing page improvements (commit ~2026-12-11: LandingPage.tsx + HANDOFF.md) were applied this way; build passes.
-- **Repo:** code lives in existing `farhad789/veterinary-management-system`; no permission to create new repos from the connection.
+- **Fact extraction:** general facts are inferred from specific variants (e.g., `bloody_diarrhea`, `watery_diarrhea`, `mucous_diarrhea` all imply `diarrhea`); fixed a parvovirus rule (PV-002/PV-003) requiring the general "diarrhea" fact.
+- **Diagnostic rules:** rule IDs follow pattern PV-002, PV-003 (PV = parvovirus). Rules fire on matched facts and contribute to confidence scoring.
+- **Build:** type check and production build pass; 15/15 tests pass. Rebuild used as verification step after syncs.
+- **Repo:** GitHub connection lacks permission to create new repositories; code lives in the existing `veterinary-management-system` repository.
 
 ## Open questions & assumptions
 
 - Whether other symptom categories need general-from-specific fact inference (e.g., fever subtypes, vomiting variants).
-- Whether diagnostic coverage extends beyond canine parvovirus; engine may be early-stage.
-- Landing claims (50+ diseases, 100+ rules, 7 languages) — unverified whether these match actual current engine coverage.
-- Whether a dedicated "vetray" repo is desired (blocked by permission limitation).
-- No explicit `.bolt/prompt` instructions exist yet.
+- Whether diagnostic coverage extends beyond canine parvovirus or if the engine is early-stage (landing page claims 50+ diseases / 100+ rules — verify against actual rule set).
+- Whether the landing page's claimed stats and features (7 languages, role-based paths) are fully implemented in-app.
+- Repo permission limitation may need resolution if a dedicated "vetray" repo is desired.
