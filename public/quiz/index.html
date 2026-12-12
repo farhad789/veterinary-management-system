@@ -105,6 +105,12 @@ h1 { font-size: 24px; }
 .cta { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
 .cta p { margin: 0; }
 .note { color: var(--muted); font-size: 12.5px; margin: 0; }
+.trick-box { background: var(--surface); border: 1px dashed var(--accent); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.trick-box .badge { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--accent); text-transform: uppercase; }
+.trick-suggest { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 16px; }
+.trick-suggest strong { color: var(--muted); font-size: 13px; display: block; margin-bottom: 4px; }
+.reason-area { width: 100%; min-height: 72px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; background: var(--surface); color: var(--fg); resize: vertical; }
+.reason-area:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: no-preference) { .opt, .track, .btn { transition: border-color .15s, background-color .15s; } }
 </style>
@@ -136,7 +142,17 @@ var UI = {
     ctaT: "توضیح کامل و کیس‌های بیشتر در وب‌سایت", visit: "بازدید از وب‌سایت", copy: "کپی نمره", copied: "کپی شد",
     other: "مسیر دیگر", again: "شروع دوباره", letters: ["الف", "ب", "ج", "د"],
     share: function (t, s, m) { return "من در VetRay مسیر " + t + " نمره " + s + " از " + m + " گرفتم. شما چه نمره‌ای می‌گیرید؟ " + SITE; },
-    disc: "محتوای آموزشی برای دامپزشکان. پیش از اجرا، دوزها و روش‌ها را با پروتکل خودتان و مقررات محلی تطبیق دهید."
+    disc: "محتوای آموزشی برای دامپزشکان. پیش از اجرا، دوزها و روش‌ها را با پروتکل خودتان و مقررات محلی تطبیق دهید.",
+    trickBadge: "چالش تشخیصی",
+    trickLead: "سیستم یک پیشنهاد داده است. آیا این پاسخ درست است؟",
+    trickYes: "بله، درست است",
+    trickNo: "نه، اشتباه است",
+    trickChallenge: "اگر اشتباه است، پاسخ صحیح را انتخاب کنید و دلیل کوتاه خود را بنویسید:",
+    trickReasonPh: "دلیل کوتاه خود را اینجا بنویسید (اختیاری ولی مفید)...",
+    trickSubmit: "ثبت پاسخ و دلیل",
+    trickCaught: "خوب بود که اشتباه را تشخیص دادید.",
+    trickMissed: "این پیشنهاد اشتباه بود. پاسخ درست را ببینید.",
+    trickAcceptedWrong: "شما پیشنهاد اشتباه را پذیرفتید. این یکی از دام‌های رایج بالینی است."
   },
   en: {
     tag: "Short clinical cases for veterinarians", pick: "Choose a track",
@@ -148,7 +164,17 @@ var UI = {
     ctaT: "Full explanations and more cases on the website", visit: "Visit the website", copy: "Copy my score", copied: "Copied",
     other: "Other track", again: "Restart", letters: ["A", "B", "C", "D"],
     share: function (t, s, m) { return "I scored " + s + "/" + m + " on VetRay " + t + " Track. Can you beat it? " + SITE; },
-    disc: "Educational content for veterinarians. Check doses and procedures against your own protocols and local regulations before applying."
+    disc: "Educational content for veterinarians. Check doses and procedures against your own protocols and local regulations before applying.",
+    trickBadge: "Diagnostic challenge",
+    trickLead: "The system suggested an answer. Is this correct?",
+    trickYes: "Yes, it is correct",
+    trickNo: "No, it is wrong",
+    trickChallenge: "If it is wrong, select the correct answer and briefly explain why:",
+    trickReasonPh: "Write a short reason here (optional but useful)...",
+    trickSubmit: "Submit answer & reason",
+    trickCaught: "Good — you correctly spotted the error.",
+    trickMissed: "That suggestion was wrong. Here is the correct answer.",
+    trickAcceptedWrong: "You accepted an incorrect suggestion. This is a common clinical pitfall."
   }
 };
 
@@ -218,41 +244,45 @@ var DATA = {
       "گوساله ۵ روزه اسهال آبکی، رفلکس مکیدن ضعیف دارد و نمی‌تواند بایستد. مهم‌ترین درمان؟",
       "A 5-day-old calf has watery diarrhea, a weak suckle reflex and cannot stand. What is the most important treatment?",
       [["قطع کامل مایعات و شیر برای ۳ روز", "Stop all fluids and milk for 3 days"], ["جایگزینی مایع و الکترولیت همراه با اصلاح اسیدوز، و مایع وریدی اگر نمی‌مکد", "Fluid and electrolyte replacement that also corrects acidosis, with IV fluids if it cannot suckle"], ["فقط آنتی‌بیوتیک", "Antibiotics alone"], ["فقط شیر خشک بیشتر", "Extra milk replacer only"]], 1,
-      "مرگ در گوساله‌های اسهالی معمولاً از کم‌آبی و اسیدوز است، نه خود عامل بیماری‌زا. گوساله‌ای که نمی‌تواند بایستد یا بمکد معمولاً مایع وریدی لازم دارد. پس از بهبود، شیردهی را ادامه دهید.",
-      "Death in scouring calves is usually from dehydration and acidosis, not the pathogen itself. A calf that cannot stand or suckle generally needs IV therapy. Keep milk feeding going once it improves."),
-    q("تغذیه", "Nutrition",
-      "چند گاو مصرف خوراک نوسانی، مدفوع شل با حباب و چربی شیر پایین دارند. جیره نشاسته قابل تخمیر زیاد و علوفه ریزتراشه دارد. محتمل‌ترین مشکل؟",
-      "Several cows show fluctuating intake, loose manure with bubbles and low milk fat. The ration has a lot of fermentable starch and short forage particles. Most likely problem?",
-      [["اسیدوز تحت‌حاد شکمبه (SARA)", "Subacute ruminal acidosis (SARA)"], ["مسمومیت با سلنیوم", "Selenium toxicity"], ["بیماری جسم خارجی", "Hardware disease"], ["فقط اسهال ویروسی گاو", "Bovine viral diarrhea only"]], 0,
-      "کربوهیدرات تخمیرپذیر زیاد و فیبر مؤثر کم، pH شکمبه را پایین می‌آورد. اندازه ذرات علوفه، جداسازی خوراک توسط گاو و تغییر تدریجی از جیره کم‌دانه به پردانه را بررسی کنید.",
-      "Too much fermentable carbohydrate with too little effective fiber lowers rumen pH. Check forage particle size, feed sorting, and the transition from low- to high-grain diets."),
-    q("باقیمانده دارو", "Drug residues",
-      "گاوی برای ورم پستان با آنتی‌بیوتیک درمان شده است. شیر او چه زمانی می‌تواند وارد مخزن شود؟",
-      "A cow was treated with an antibiotic for mastitis. When can her milk enter the bulk tank?",
-      [["به محض سالم‌به‌نظر رسیدن", "As soon as she looks healthy"], ["پس از پایان دوره منع مصرف شیر درج‌شده روی برچسب محصول، و آزمایش باقیمانده در صورت امکان", "After the product's labeled milk withdrawal time, and a residue test where available"], ["همیشه بعد از ۲۴ ساعت", "After 24 hours, always"], ["وقتی ورم کارتیه خوب شد", "When the quarter is no longer swollen"]], 1,
-      "سالم‌به‌نظر رسیدن یعنی عاری‌بودن از باقیمانده نیست. دوره منع مصرف دقیق همان محصول را رعایت و ثبت کنید و گاو را به‌روشنی علامت‌گذاری کنید. باقیمانده‌ها بر سلامت عمومی و فرآوری لبنیات اثر دارند.",
-      "Looking healthy does not mean residue free. Follow the label withdrawal time for the exact product, record it, and mark the cow clearly. Residues affect public health and dairy processing."),
-    q("جراحی گوارشی", "Digestive surgery",
-      "گاو تازه‌زا با کاهش اشتها و شیر. هنگام سمع و پرکاشن در سمت چپ بین دنده‌های آخر و پهلو صدای زنگی «پینگ» می‌شنوید. محتمل‌ترین تشخیص؟",
-      "A fresh cow has reduced appetite and milk, and you hear a high-pitched ping on the left side between the last ribs and the flank. Most likely diagnosis?",
-      [["جابجایی شیردان به چپ", "Left displaced abomasum"], ["ذات‌الریه", "Pneumonia"], ["پیچ‌خوردگی رحم", "Uterine torsion"], ["سمیت آبستنی در تلیسه", "Pregnancy toxemia in a heifer"]], 0,
-      "با پرکاشن و سمع تأیید کنید، کتوز همزمان را بررسی کنید و اصلاح جراحی را در نظر بگیرید، چون بسیاری از موارد خودبه‌خود برطرف نمی‌شوند.",
-      "Confirm by percussion and auscultation, check for ketosis, and consider surgical correction, since many cases do not resolve on their own."),
-    q("نکته برای دامدار", "Farmer tip",
-      "گوساله نوزاد باید اولین آغوز را چه زمانی دریافت کند؟",
-      "When should a newborn calf receive its first colostrum?",
-      [["بعد از ۲۴ ساعت، وقتی استراحت کرد", "After 24 hours, once it has rested"], ["هرچه زودتر، ترجیحاً ظرف ۲ ساعت اول زندگی", "As early as possible, ideally within the first 2 hours of life"], ["فقط اگر گوساله ضعیف به نظر برسد", "Only if the calf looks weak"], ["بعد از روز اول شیر", "After the first day of milk"]], 1,
-      "جذب آنتی‌بادی در ساعات اول بهترین است و بعد از حدود ۶ ساعت به‌سرعت افت می‌کند. از ظروف تمیز و آغوز باکیفیت استفاده کنید، چون همین یک اقدام روی بقای گوساله اثر بزرگی دارد.",
-      "Calves absorb antibodies best in the first hours, and absorption drops quickly after about 6 hours. Use clean equipment and good quality colostrum, since this one step has a large effect on calf survival.")
+      "مرگ در گوساله‌های اسهالی معمولاً از کم‌آبی و اسیدوز است، نه خود عامل بیماری‌زا. گوساله‌ای که نمی‌تواند بمکد نیاز به مایع وریدی دارد.",
+      "Death in diarrheic calves is usually from dehydration and acidosis, not the pathogen itself. A calf that cannot suckle needs IV fluids."),
+    q("ورم پستان", "Mastitis",
+      "گاو با پستان گرم و متورم، شیر آبکی و لخته‌دار، تب و بی‌حالی. اقدام فوری؟",
+      "A cow has a hot swollen quarter, watery clotted milk, fever and depression. Immediate action?",
+      [["فقط دوشیدن و دور ریختن شیر", "Only strip and discard the milk"], ["نمونه‌گیری، درمان داخل پستانی و سیستمیک بر اساس شدت، و جداسازی", "Sample, treat intramammary and systemically according to severity, and isolate"], ["قطع آب آشامیدنی", "Withhold drinking water"], ["فقط آنتی‌بیوتیک خوراکی بدون نمونه", "Oral antibiotics only, no sample"]], 1,
+      "ورم پستان حاد نیاز به ارزیابی شدت، کشت در صورت امکان، و درمان سریع دارد. گاو را جدا کنید و شیر را دور بریزید.",
+      "Acute mastitis needs severity assessment, culture when possible, and prompt treatment. Isolate the cow and discard the milk."),
+    q("لنگش", "Lameness",
+      "گاو با لنگش شدید یک اندام خلفی، بدون تورم واضح مفصل. اولین کار تشخیصی؟",
+      "A cow is severely lame on one hind limb with no obvious joint swelling. First diagnostic step?",
+      [["جراحی فوری", "Immediate surgery"], ["بالا بردن پا و معاینه دقیق سم و فضای بین انگشتی", "Lift the foot and examine the sole and interdigital space carefully"], ["فقط تزریق آنتی‌بیوتیک", "Only inject antibiotics"], ["کشت خون", "Blood culture"]], 1,
+      "بیشتر لنگش‌های گاو منشأ سمی دارند. بدون بلند کردن پا تشخیص ناقص است.",
+      "Most bovine lameness is foot-related. Diagnosis is incomplete without lifting the foot."),
+    q("آغوز", "Colostrum",
+      "گوساله تازه متولدشده. بهترین زمان و روش دادن آغوز؟",
+      "A newborn calf. Best timing and method for colostrum?",
+      [["بعد از ۲۴ ساعت، هر مقدار", "After 24 hours, any amount"], ["در ۲ تا ۴ ساعت اول، حداقل ۳ تا ۴ لیتر آغوز با کیفیت با شیشه یا لوله", "Within the first 2–4 hours, at least 3–4 L of good-quality colostrum by bottle or tube"], ["فقط شیر مادر بعد از یک هفته", "Only dam milk after one week"], ["آغوز منجمد بدون گرم‌کردن", "Frozen colostrum without warming"]], 1,
+      "آنتی‌بادی‌های آغوز بهترین جذب را در ساعات اول دارند و بعد از حدود ۶ ساعت جذب سریع افت می‌کند.",
+      "Colostral antibodies best in the first hours, and absorption drops quickly after about 6 hours."),
+    q("تنفس", "Respiratory",
+      "گوساله ۲ ماهه با تب، سرفه، ترشح بینی و تنفس تند در گروهی که اخیراً جابه‌جا شده. اقدام؟",
+      "A 2-month-old calf in a recently moved group has fever, cough, nasal discharge and rapid breathing. Action?",
+      [["صبر کنیم تا خودبه‌خود خوب شود", "Wait for spontaneous recovery"], ["جداسازی، ارزیابی شدت، درمان ضدالتهاب و آنتی‌بیوتیک در موارد باکتریایی، و بررسی تهویه و تراکم", "Isolate, assess severity, anti-inflammatory and antibiotic if bacterial, and review ventilation and stocking density"], ["فقط واکسن فوری همه گله", "Immediate vaccination of the whole herd only"], ["قطع کامل خوراک", "Complete feed withdrawal"]], 1,
+      "بیماری تنفسی گوساله چندعاملی است. درمان فردی + اصلاح مدیریت ضروری است.",
+      "Calf respiratory disease is multifactorial. Individual treatment plus management correction is essential.")
   ]
 };
 
 var lang = "fa", track = null, idx = 0, picked = null, results = [], order = [];
+var phase = "choose"; // choose | suggest | challenge | done
+var suggested = null;
+var isTrick = [];
+var studentReason = "";
 try { var s = localStorage.getItem("vetray-lang"); if (s === "en" || s === "fa") lang = s; } catch (e) {}
 
 function n(x) { return lang === "fa" ? Number(x).toLocaleString("fa-IR") : String(x); }
 function shuffle(a) { var r = a.slice(), i, j, t; for (i = r.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
-function esc(x) { return String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function esc(x) { return String(x).replace(/&/g, "&").replace(/</g, "<"); }
 var app = document.getElementById("app");
 
 function chrome() {
@@ -274,9 +304,21 @@ document.getElementById("lfa").onclick = function () { setLang("fa"); };
 document.getElementById("len").onclick = function () { setLang("en"); };
 
 function startTrack(k) {
-  track = k; idx = 0; picked = null; results = [];
+  track = k; idx = 0; picked = null; results = []; phase = "choose"; suggested = null; studentReason = "";
   order = DATA[k].map(function (qq) { return shuffle([0, 1, 2, 3]); });
+  // ~30% of questions become trick challenges (ensure at least 2)
+  isTrick = DATA[k].map(function () { return Math.random() < 0.32; });
+  var count = isTrick.filter(Boolean).length;
+  if (count < 2) {
+    var idxs = shuffle(DATA[k].map(function (_, i) { return i; }));
+    isTrick[idxs[0]] = true; isTrick[idxs[1]] = true;
+  }
   render();
+}
+
+function pickWrongSuggestion(cur) {
+  var wrongs = [0, 1, 2, 3].filter(function (i) { return i !== cur.a; });
+  return wrongs[Math.floor(Math.random() * wrongs.length)];
 }
 
 function trackName() { return UI[lang][track]; }
@@ -296,32 +338,121 @@ function render() {
   }
   var list = DATA[track];
   if (idx >= list.length) { renderResult(); return; }
-  var cur = list[idx], ord = order[idx], done = picked !== null;
+  var cur = list[idx], ord = order[idx];
   var prog = list.map(function (_, i) {
     var c = i === idx ? "cur" : (results[i] === true ? "ok" : (results[i] === false ? "bad" : ""));
     return '<i class="' + c + '"></i>';
   }).join("");
+  var meta = '<div class="progress" aria-hidden="true">' + prog + '</div>' +
+    '<div class="meta"><b>' + trackName() + ' · ' + esc(cur.t[lang]) + '</b><span>' + u.day + ' ' + n(idx + 1) + ' ' + u.of + ' ' + n(list.length) + '</span></div>' +
+    '<div class="case">' + esc(cur.c[lang]) + '</div>';
+
+  // ---- TRICK FLOW ----
+  if (isTrick[idx] && phase === "choose") {
+    phase = "suggest";
+    suggested = pickWrongSuggestion(cur);
+  }
+
+  if (isTrick[idx] && phase === "suggest") {
+    var html = meta +
+      '<div class="trick-box">' +
+      '<span class="badge">' + u.trickBadge + '</span>' +
+      '<p style="margin:0;color:var(--muted)">' + u.trickLead + '</p>' +
+      '<div class="trick-suggest"><strong>' + (lang === "fa" ? "پیشنهاد سیستم" : "System suggestion") + '</strong>' + esc(cur.o[suggested][lang]) + '</div>' +
+      '<div class="actions">' +
+      '<button class="btn" id="ty" type="button">' + u.trickYes + '</button>' +
+      '<button class="btn ghost" id="tn" type="button">' + u.trickNo + '</button>' +
+      '</div></div>';
+    app.innerHTML = html;
+    document.getElementById("ty").onclick = function () {
+      picked = suggested;
+      results[idx] = false;
+      phase = "done";
+      render();
+    };
+    document.getElementById("tn").onclick = function () {
+      phase = "challenge";
+      picked = null;
+      render();
+    };
+    return;
+  }
+
+  if (isTrick[idx] && phase === "challenge") {
+    var opts = ord.map(function (oi, pos) {
+      return '<button type="button" class="opt" data-o="' + oi + '"><span class="k">' + u.letters[pos] + '</span><span class="t">' + esc(cur.o[oi][lang]) + '</span></button>';
+    }).join("");
+    var html = meta +
+      '<div class="trick-box">' +
+      '<span class="badge">' + u.trickBadge + '</span>' +
+      '<p style="margin:0">' + u.trickChallenge + '</p>' +
+      '<div class="opts">' + opts + '</div>' +
+      '<textarea class="reason-area" id="reason" placeholder="' + esc(u.trickReasonPh) + '"></textarea>' +
+      '<div class="actions end"><button class="btn" id="tsub" type="button" disabled>' + u.trickSubmit + '</button></div>' +
+      '</div>';
+    app.innerHTML = html;
+    var selected = null;
+    Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b) {
+      b.onclick = function () {
+        selected = Number(b.getAttribute("data-o"));
+        Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (x) { x.classList.remove("ok"); });
+        b.classList.add("ok");
+        document.getElementById("tsub").disabled = false;
+      };
+    });
+    document.getElementById("tsub").onclick = function () {
+      if (selected === null) return;
+      picked = selected;
+      results[idx] = selected === cur.a;
+      studentReason = (document.getElementById("reason").value || "").trim();
+      phase = "done";
+      render();
+    };
+    return;
+  }
+
+  // ---- NORMAL or DONE ----
+  var done = picked !== null || phase === "done";
   var opts = ord.map(function (oi, pos) {
     var cls = "opt";
     if (done) { if (oi === cur.a) cls += " ok"; else if (oi === picked) cls += " bad"; else cls += " dim"; }
     return '<button type="button" class="' + cls + '" data-o="' + oi + '"' + (done ? " disabled" : "") + '><span class="k">' + u.letters[pos] + '</span><span class="t">' + esc(cur.o[oi][lang]) + '</span></button>';
   }).join("");
-  var html =
-    '<div class="progress" aria-hidden="true">' + prog + '</div>' +
-    '<div class="meta"><b>' + trackName() + ' · ' + esc(cur.t[lang]) + '</b><span>' + u.day + ' ' + n(idx + 1) + ' ' + u.of + ' ' + n(list.length) + '</span></div>' +
-    '<div class="case">' + esc(cur.c[lang]) + '</div>' +
-    '<div class="opts">' + opts + '</div>';
+
+  var html = meta + '<div class="opts">' + opts + '</div>';
+
   if (done) {
     var ok = picked === cur.a;
-    html += '<div class="reveal ' + (ok ? "ok" : "bad") + '"><b>' + (ok ? u.correct : u.wrong) + '</b><p>' + esc(cur.e[lang]) + '</p></div>' +
+    var title;
+    if (isTrick[idx]) {
+      if (ok) title = u.trickCaught;
+      else if (picked === suggested) title = u.trickAcceptedWrong;
+      else title = u.trickMissed;
+    } else {
+      title = ok ? u.correct : u.wrong;
+    }
+    html += '<div class="reveal ' + (ok ? "ok" : "bad") + '"><b>' + title + '</b><p>' + esc(cur.e[lang]) + '</p></div>' +
       '<div class="actions end"><button class="btn" id="nx" type="button">' + (idx === list.length - 1 ? u.finish : u.next) + '</button></div>';
   }
   app.innerHTML = html;
-  Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b) {
-    b.onclick = function () { picked = Number(b.getAttribute("data-o")); results[idx] = picked === cur.a; render(); var nx = document.getElementById("nx"); if (nx) nx.focus(); };
-  });
+
+  if (!done) {
+    Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b) {
+      b.onclick = function () {
+        picked = Number(b.getAttribute("data-o"));
+        results[idx] = picked === cur.a;
+        phase = "done";
+        render();
+        var nx = document.getElementById("nx");
+        if (nx) nx.focus();
+      };
+    });
+  }
   var nx = document.getElementById("nx");
-  if (nx) nx.onclick = function () { idx++; picked = null; render(); window.scrollTo(0, 0); };
+  if (nx) nx.onclick = function () {
+    idx++; picked = null; phase = "choose"; suggested = null; studentReason = "";
+    render(); window.scrollTo(0, 0);
+  };
 }
 
 function renderResult() {
