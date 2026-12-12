@@ -111,6 +111,20 @@ h1 { font-size: 24px; }
 .trick-suggest strong { color: var(--muted); font-size: 13px; display: block; margin-bottom: 4px; }
 .reason-area { width: 100%; min-height: 72px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; background: var(--surface); color: var(--fg); resize: vertical; }
 .reason-area:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.review { display: flex; flex-direction: column; gap: 12px; }
+.review h2 { font-size: 18px; }
+.review-item { background: var(--surface); border: 1px solid var(--bad); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.review-item .ri-cat { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+.review-item .ri-case { font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
+.review-item .ri-line { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.review-item .ri-line b { font-family: var(--font-display); }
+.review-item .ri-your b { color: var(--bad); }
+.review-item .ri-right b { color: var(--ok); }
+.review-item .ri-exp { border-inline-start: 3px solid var(--line); padding-inline-start: 10px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.review-item .ri-trick { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--accent); text-transform: uppercase; }
+.review-item .ri-reason { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.perfect { background: var(--ok-bg); border: 1px solid var(--ok); border-radius: 12px; padding: 16px 18px; color: var(--ok); font-weight: 600; text-align: center; }
+.best { color: var(--muted); font-size: 13px; margin: 0; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: no-preference) { .opt, .track, .btn { transition: border-color .15s, background-color .15s; } }
 </style>
@@ -141,6 +155,9 @@ var UI = {
     m3: "عالی بود. این مسیر را برای همکارانتان بفرستید.", m2: "خوب بود. توضیح کیس‌های اشتباه را مرور کنید.", m1: "مرور توضیح‌ها به شما کمک می‌کند. دوباره امتحان کنید.",
     ctaT: "توضیح کامل و کیس‌های بیشتر در وب‌سایت", visit: "بازدید از وب‌سایت", copy: "کپی نمره", copied: "کپی شد",
     other: "مسیر دیگر", again: "شروع دوباره", letters: ["الف", "ب", "ج", "د"],
+    reviewTitle: "مرور پاسخ‌های نادرست", yourAnswer: "پاسخ شما", rightAnswer: "پاسخ درست",
+    allCorrect: "عالی! همه پاسخ‌ها درست بود.", systemSuggested: "پیشنهاد سیستم", yourReason: "دلیل شما",
+    best: "بهترین نمره شما در این مسیر",
     share: function (t, s, m) { return "من در VetRay مسیر " + t + " نمره " + s + " از " + m + " گرفتم. شما چه نمره‌ای می‌گیرید؟ " + SITE; },
     disc: "محتوای آموزشی برای دامپزشکان. پیش از اجرا، دوزها و روش‌ها را با پروتکل خودتان و مقررات محلی تطبیق دهید.",
     trickBadge: "چالش تشخیصی",
@@ -163,6 +180,9 @@ var UI = {
     m3: "Excellent. Send this track to a colleague.", m2: "Good work. Review the explanations for the cases you missed.", m1: "The explanations will help. Try the track again.",
     ctaT: "Full explanations and more cases on the website", visit: "Visit the website", copy: "Copy my score", copied: "Copied",
     other: "Other track", again: "Restart", letters: ["A", "B", "C", "D"],
+    reviewTitle: "Review your incorrect answers", yourAnswer: "Your answer", rightAnswer: "Correct answer",
+    allCorrect: "Perfect — every answer was correct.", systemSuggested: "System suggested", yourReason: "Your reason",
+    best: "Your best score on this track",
     share: function (t, s, m) { return "I scored " + s + "/" + m + " on VetRay " + t + " Track. Can you beat it? " + SITE; },
     disc: "Educational content for veterinarians. Check doses and procedures against your own protocols and local regulations before applying.",
     trickBadge: "Diagnostic challenge",
@@ -278,6 +298,9 @@ var phase = "choose"; // choose | suggest | challenge | done
 var suggested = null;
 var isTrick = [];
 var studentReason = "";
+var answers = [];   // picked option index per question
+var reasons = [];   // student reason per trick question
+var suggestions = []; // system's wrong suggestion per trick question
 try { var s = localStorage.getItem("vetray-lang"); if (s === "en" || s === "fa") lang = s; } catch (e) {}
 
 function n(x) { return lang === "fa" ? Number(x).toLocaleString("fa-IR") : String(x); }
@@ -305,6 +328,7 @@ document.getElementById("len").onclick = function () { setLang("en"); };
 
 function startTrack(k) {
   track = k; idx = 0; picked = null; results = []; phase = "choose"; suggested = null; studentReason = "";
+  answers = []; reasons = []; suggestions = [];
   order = DATA[k].map(function (qq) { return shuffle([0, 1, 2, 3]); });
   // ~30% of questions become trick challenges (ensure at least 2)
   isTrick = DATA[k].map(function () { return Math.random() < 0.32; });
@@ -351,6 +375,7 @@ function render() {
   if (isTrick[idx] && phase === "choose") {
     phase = "suggest";
     suggested = pickWrongSuggestion(cur);
+    suggestions[idx] = suggested;
   }
 
   if (isTrick[idx] && phase === "suggest") {
@@ -367,6 +392,7 @@ function render() {
     document.getElementById("ty").onclick = function () {
       picked = suggested;
       results[idx] = false;
+      answers[idx] = picked;
       phase = "done";
       render();
     };
@@ -404,7 +430,9 @@ function render() {
       if (selected === null) return;
       picked = selected;
       results[idx] = selected === cur.a;
+      answers[idx] = picked;
       studentReason = (document.getElementById("reason").value || "").trim();
+      reasons[idx] = studentReason;
       phase = "done";
       render();
     };
@@ -441,6 +469,7 @@ function render() {
       b.onclick = function () {
         picked = Number(b.getAttribute("data-o"));
         results[idx] = picked === cur.a;
+        answers[idx] = picked;
         phase = "done";
         render();
         var nx = document.getElementById("nx");
@@ -455,23 +484,63 @@ function render() {
   };
 }
 
+function bestKey(k) { return "vetray-quiz-best-" + k; }
+function getBest(k) { try { var v = parseInt(localStorage.getItem(bestKey(k)), 10); return isNaN(v) ? null : v; } catch (e) { return null; } }
+function setBest(k, sc) { try { if (getBest(k) === null || sc > getBest(k)) localStorage.setItem(bestKey(k), String(sc)); } catch (e) {} }
+
 function renderResult() {
   var u = UI[lang], m = DATA[track].length;
   var sc = results.filter(Boolean).length;
+  setBest(track, sc);
+  var best = getBest(track);
+  var bestHtml = best !== null
+    ? '<p class="best">' + u.best + ': ' + n(best) + ' / ' + n(m) + '</p>'
+    : '';
   var msg = sc >= 6 ? u.m3 : (sc >= 4 ? u.m2 : u.m1);
   var other = track === "small" ? "large" : "small";
+
+  var reviewHtml = "";
+  if (sc === m) {
+    reviewHtml = '<div class="perfect">' + u.allCorrect + '</div>';
+  } else {
+    var items = "";
+    for (var i = 0; i < m; i++) {
+      if (results[i] !== false) continue;
+      var cur = DATA[track][i];
+      var trickSuggest = isTrick[i] && suggestions[i] !== undefined
+        ? '<div class="ri-line"><b>' + u.systemSuggested + ':</b> ' + esc(cur.o[suggestions[i]][lang]) + '</div>'
+        : '';
+      var reasonNote = reasons[i]
+        ? '<div class="ri-line ri-reason"><b>' + u.yourReason + ':</b> ' + esc(reasons[i]) + '</div>'
+        : '';
+      items +=
+        '<div class="review-item">' +
+        '<div class="ri-cat">' + esc(cur.t[lang]) + (isTrick[i] ? ' · <span class="ri-trick">' + u.trickBadge + '</span>' : '') + '</div>' +
+        '<div class="ri-case">' + esc(cur.c[lang]) + '</div>' +
+        '<div class="ri-line ri-your"><b>' + u.yourAnswer + ':</b> ' + esc(cur.o[answers[i]] ? cur.o[answers[i]][lang] : "—") + '</div>' +
+        trickSuggest +
+        '<div class="ri-line ri-right"><b>' + u.rightAnswer + ':</b> ' + esc(cur.o[cur.a][lang]) + '</div>' +
+        '<div class="ri-exp">' + esc(cur.e[lang]) + '</div>' +
+        reasonNote +
+        '</div>';
+    }
+    reviewHtml = '<div class="review"><h2>' + u.reviewTitle + '</h2>' + (items || '') + '</div>';
+  }
+
   app.innerHTML =
     '<div class="result">' +
     '<div class="meta"><b>' + trackName() + '</b><span>' + u.yourScore + '</span></div>' +
     '<div class="score">' + n(sc) + '<small> / ' + n(m) + '</small></div>' +
     '<p>' + msg + '</p>' +
+    bestHtml +
     '<div class="progress" aria-hidden="true">' + results.map(function (r) { return '<i class="' + (r ? "ok" : "bad") + '"></i>'; }).join("") + '</div>' +
     '<div class="cta"><p><strong>' + u.ctaT + '</strong></p>' +
     '<div class="actions"><a class="btn" href="' + SITE + '" target="_blank" rel="noopener">' + u.visit + '</a>' +
     '<button class="btn ghost" id="cp" type="button">' + u.copy + '</button></div></div>' +
     '<div class="actions"><button class="btn ghost" id="ot" type="button">' + u.other + ': ' + u[other] + '</button>' +
     '<button class="btn ghost" id="ag" type="button">' + u.again + '</button></div>' +
-    '</div>';
+    '</div>' +
+    reviewHtml;
   document.getElementById("ot").onclick = function () { startTrack(other); };
   document.getElementById("ag").onclick = function () { startTrack(track); };
   var cp = document.getElementById("cp");
