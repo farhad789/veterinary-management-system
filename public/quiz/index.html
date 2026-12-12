@@ -125,6 +125,24 @@ h1 { font-size: 24px; }
 .review-item .ri-reason { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
 .perfect { background: var(--ok-bg); border: 1px solid var(--ok); border-radius: 12px; padding: 16px 18px; color: var(--ok); font-weight: 600; text-align: center; }
 .best { color: var(--muted); font-size: 13px; margin: 0; }
+.pbtn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 14px; font-size: 14px; color: var(--muted); }
+.pbtn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; border-color: var(--accent); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; text-align: center; }
+.stat b { font-family: var(--font-display); font-size: 26px; display: block; line-height: 1.2; }
+.stat span { color: var(--muted); font-size: 13px; }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 96px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.bars i { flex: 1; border-radius: 4px 4px 0 0; background: var(--accent); min-height: 4px; transition: height .3s; }
+.bars i.high { background: var(--ok); }
+.bars i.low { background: var(--bad); }
+.attempt { display: flex; justify-content: space-between; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-size: 14px; flex-wrap: wrap; align-items: center; }
+.attempt b { font-family: var(--font-display); }
+.trend { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; font-size: 14px; }
+.trend-up b { color: var(--ok); }
+.trend-down b { color: var(--bad); }
+.trend-flat b, .trend-few b { color: var(--muted); }
+.section-t { font-size: 15px; font-weight: 600; color: var(--muted); margin: 0; }
+.empty { color: var(--muted); text-align: center; padding: 32px 0; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: no-preference) { .opt, .track, .btn { transition: border-color .15s, background-color .15s; } }
 </style>
@@ -138,6 +156,7 @@ h1 { font-size: 24px; }
       <button id="lfa" type="button">فارسی</button>
       <button id="len" type="button">EN</button>
     </div>
+    <button id="pbtn" type="button" class="pbtn" aria-pressed="false"></button>
   </header>
   <main id="app" class="wrap" style="gap:20px" aria-live="polite"></main>
   <p class="note" id="disc"></p>
@@ -158,6 +177,10 @@ var UI = {
     reviewTitle: "مرور پاسخ‌های نادرست", yourAnswer: "پاسخ شما", rightAnswer: "پاسخ درست",
     allCorrect: "عالی! همه پاسخ‌ها درست بود.", systemSuggested: "پیشنهاد سیستم", yourReason: "دلیل شما",
     best: "بهترین نمره شما در این مسیر",
+    profile: "پیشرفت من", totalQ: "کوییزهای تکمیل‌شده", avg: "میانگین نمره", bestAll: "بهترین نمره",
+    trend: "روند پیشرفت", trendUp: "در حال بهبود", trendFlat: "پایدار", trendDown: "نیاز به مرور بیشتر",
+    trendFew: "برای نمایش روند، کوییز بیشتری تکمیل کنید", recent: "تاریخچه", back: "بازگشت به کوییز",
+    noData: "هنوز کوییز تکمیل نکرده‌اید.",
     share: function (t, s, m) { return "من در VetRay مسیر " + t + " نمره " + s + " از " + m + " گرفتم. شما چه نمره‌ای می‌گیرید؟ " + SITE; },
     disc: "محتوای آموزشی برای دامپزشکان. پیش از اجرا، دوزها و روش‌ها را با پروتکل خودتان و مقررات محلی تطبیق دهید.",
     trickBadge: "چالش تشخیصی",
@@ -183,6 +206,10 @@ var UI = {
     reviewTitle: "Review your incorrect answers", yourAnswer: "Your answer", rightAnswer: "Correct answer",
     allCorrect: "Perfect — every answer was correct.", systemSuggested: "System suggested", yourReason: "Your reason",
     best: "Your best score on this track",
+    profile: "My progress", totalQ: "Quizzes completed", avg: "Average score", bestAll: "Best score",
+    trend: "Improvement trend", trendUp: "Improving", trendFlat: "Steady", trendDown: "Needs review",
+    trendFew: "Complete more quizzes to see your trend", recent: "History", back: "Back to quiz",
+    noData: "No quizzes completed yet.",
     share: function (t, s, m) { return "I scored " + s + "/" + m + " on VetRay " + t + " Track. Can you beat it? " + SITE; },
     disc: "Educational content for veterinarians. Check doses and procedures against your own protocols and local regulations before applying.",
     trickBadge: "Diagnostic challenge",
@@ -300,7 +327,10 @@ var isTrick = [];
 var studentReason = "";
 var answers = [];   // picked option index per question
 var reasons = [];   // student reason per trick question
+var attempts = [];  // {track, score, total, date} per completed quiz
 var suggestions = []; // system's wrong suggestion per trick question
+var profileOpen = false;
+try { var storedAttempts = JSON.parse(localStorage.getItem("vetray-quiz-attempts") || "[]"); if (Array.isArray(storedAttempts)) attempts = storedAttempts; } catch (e) {}
 try { var s = localStorage.getItem("vetray-lang"); if (s === "en" || s === "fa") lang = s; } catch (e) {}
 
 function n(x) { return lang === "fa" ? Number(x).toLocaleString("fa-IR") : String(x); }
@@ -324,6 +354,7 @@ function setLang(l) {
   render();
 }
 document.getElementById("lfa").onclick = function () { setLang("fa"); };
+document.getElementById("pbtn").onclick = function () { profileOpen = !profileOpen; render(); };
 document.getElementById("len").onclick = function () { setLang("en"); };
 
 function startTrack(k) {
@@ -347,9 +378,77 @@ function pickWrongSuggestion(cur) {
 
 function trackName() { return UI[lang][track]; }
 
+function saveAttempt(k, sc, m) {
+  attempts.push({ track: k, score: sc, total: m, date: new Date().toISOString() });
+  try { localStorage.setItem("vetray-quiz-attempts", JSON.stringify(attempts)); } catch (e) {}
+}
+
+function trendClass(attemptScores) {
+  if (attemptScores.length < 3) return 'trend-few';
+  var half = Math.floor(attemptScores.length / 2);
+  var older = attemptScores.slice(0, half), recent = attemptScores.slice(-half);
+  var avg = function (a) { return a.reduce(function (s, v) { return s + v; }, 0) / a.length; };
+  var d = avg(recent) - avg(older);
+  if (d > 0.25) return 'trend-up';
+  if (d < -0.25) return 'trend-down';
+  return 'trend-flat';
+}
+
+function renderProfile() {
+  var u = UI[lang];
+  if (attempts.length === 0) {
+    app.innerHTML = '<div class="empty">' + u.noData + '</div>' +
+      '<div class="actions"><button class="btn ghost" id="pb" type="button">' + u.back + '</button></div>';
+    document.getElementById("pb").onclick = function () { profileOpen = false; render(); };
+    return;
+  }
+  var totalQ = attempts.length;
+  var totalScore = attempts.reduce(function (s, a) { return s + a.score; }, 0);
+  var totalMax = attempts.reduce(function (s, a) { return s + a.total; }, 0);
+  var avgPct = totalMax > 0 ? Math.round((totalScore / totalMax) * 100) : 0;
+  var bestAll = attempts.reduce(function (b, a) { return Math.max(b, a.score); }, 0);
+  var scores = attempts.map(function (a) { return a.score / a.total; });
+  var tcls = trendClass(scores);
+  var trendText = tcls === 'trend-up' ? u.trendUp : tcls === 'trend-down' ? u.trendDown : tcls === 'trend-flat' ? u.trendFlat : u.trendFew;
+
+  var recent = attempts.slice(-12);
+  var bars = recent.map(function (a) {
+    var pct = Math.round((a.score / a.total) * 100);
+    var cls = pct >= 80 ? 'high' : (pct < 50 ? 'low' : '');
+    return '<i class="' + cls + '" style="height:' + Math.max(4, pct) + '%" title="' + n(a.score) + '/' + n(a.total) + '"></i>';
+  }).join('');
+
+  var history = attempts.slice().reverse().map(function (a) {
+    var d = new Date(a.date);
+    var ds = isNaN(d) ? '' : d.toLocaleDateString(lang === 'fa' ? 'fa-IR' : undefined, { month: 'short', day: 'numeric' });
+    var pct = Math.round((a.score / a.total) * 100);
+    return '<div class="attempt"><b>' + esc(UI[lang][a.track] || a.track) + '</b>' +
+      '<span>' + n(a.score) + ' / ' + n(a.total) + ' (' + n(pct) + '%)</span>' +
+      '<span>' + esc(ds) + '</span></div>';
+  }).join('');
+
+  app.innerHTML =
+    '<div class="review"><h1>' + u.profile + '</h1></div>' +
+    '<div class="stats">' +
+    '<div class="stat"><b>' + n(totalQ) + '</b><span>' + u.totalQ + '</span></div>' +
+    '<div class="stat"><b>' + n(avgPct) + '%</b><span>' + u.avg + '</span></div>' +
+    '<div class="stat"><b>' + n(bestAll) + '</b><span>' + u.bestAll + '</span></div>' +
+    '</div>' +
+    '<p class="section-t">' + u.trend + '</p>' +
+    '<div class="trend ' + tcls + '"><span>' + trendText + '</span></div>' +
+    '<div class="bars" aria-hidden="true">' + bars + '</div>' +
+    '<p class="section-t">' + u.recent + '</p>' +
+    '<div class="review">' + history + '</div>' +
+    '<div class="actions"><button class="btn ghost" id="pb" type="button">' + u.back + '</button></div>';
+  document.getElementById("pb").onclick = function () { profileOpen = false; render(); };
+}
+
 function render() {
   chrome();
   var u = UI[lang];
+  document.getElementById("pbtn").textContent = u.profile;
+  document.getElementById("pbtn").setAttribute("aria-pressed", profileOpen ? "true" : "false");
+  if (profileOpen) { renderProfile(); return; }
   if (!track) {
     app.innerHTML =
       '<div><h1>' + u.pick + '</h1><p class="lead">' + u.lead + '</p></div>' +
@@ -498,6 +597,7 @@ function renderResult() {
     : '';
   var msg = sc >= 6 ? u.m3 : (sc >= 4 ? u.m2 : u.m1);
   var other = track === "small" ? "large" : "small";
+  saveAttempt(track, sc, m);
 
   var reviewHtml = "";
   if (sc === m) {
