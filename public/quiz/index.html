@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -66,7 +65,7 @@ h1 { font-size: 24px; }
 .track span { color: var(--muted); font-size: 14px; }
 .track em { font-style: normal; color: var(--accent); font-size: 13px; font-weight: 600; margin-top: 8px; }
 
-.progress { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.progress { display: grid; grid-template-columns: repeat(auto-fit, minmax(12px, 1fr)); gap: 6px; }
 .progress i { height: 6px; border-radius: 3px; background: var(--line); }
 .progress i.cur { background: var(--accent); }
 .progress i.ok { background: var(--ok); }
@@ -163,14 +162,16 @@ h1 { font-size: 24px; }
   <p class="note" id="disc"></p>
 </div>
 
+<script src="vetray_bank_sa.js"></script>
+<script src="vetray_bank_la.js"></script>
 <script>
 var SITE = "https://veterinary-assistant-qldk.bolt.host/";
 var UI = {
   fa: {
     tag: "کیس‌های بالینی کوتاه برای دامپزشکان", pick: "یک مسیر را انتخاب کنید",
-    lead: "هر مسیر ۷ کیس بالینی دارد. پاسخ را انتخاب کنید و توضیح را همان لحظه ببینید.",
+    lead: "هر مسیر چند کیس بالینی کاربردی دارد. پاسخ را انتخاب کنید و توضیح را همان لحظه ببینید.",
     small: "کوچک‌دامی", smallSub: "سگ و گربه", large: "بزرگ‌دامی", largeSub: "گاو و گوساله",
-    cases: "۷ کیس", start: "شروع", day: "روز", of: "از", correct: "درست", wrong: "نادرست",
+    cases: "چند کیس", start: "شروع", day: "روز", of: "از", correct: "درست", wrong: "نادرست",
     next: "کیس بعدی", finish: "دیدن نتیجه", yourScore: "نمره شما",
     m3: "عالی بود. این مسیر را برای همکارانتان بفرستید.", m2: "خوب بود. توضیح کیس‌های اشتباه را مرور کنید.", m1: "مرور توضیح‌ها به شما کمک می‌کند. دوباره امتحان کنید.",
     ctaT: "توضیح کامل و کیس‌های بیشتر در وب‌سایت", visit: "بازدید از وب‌سایت", copy: "کپی نمره", copied: "کپی شد",
@@ -197,9 +198,9 @@ var UI = {
   },
   en: {
     tag: "Short clinical cases for veterinarians", pick: "Choose a track",
-    lead: "Each track has 7 clinical cases. Pick an answer and see the explanation right away.",
+    lead: "Each track has multiple practical clinical cases. Pick an answer and see the explanation right away.",
     small: "Small Animal", smallSub: "Dogs and cats", large: "Large Animal", largeSub: "Cattle and calves",
-    cases: "7 cases", start: "Start", day: "Day", of: "of", correct: "Correct", wrong: "Not quite",
+    cases: "Several cases", start: "Start", day: "Day", of: "of", correct: "Correct", wrong: "Not quite",
     next: "Next case", finish: "See result", yourScore: "Your score",
     m3: "Excellent. Send this track to a colleague.", m2: "Good work. Review the explanations for the cases you missed.", m1: "The explanations will help. Try the track again.",
     ctaT: "Full explanations and more cases on the website", visit: "Visit the website", copy: "Copy my score", copied: "Copied",
@@ -363,6 +364,16 @@ var DATA = {
   ]
 };
 
+// Merge extra tracks from bank_sa.js + bank_la.js (~50 additional cases)
+window.VETRAY_EXTRA = window.VETRAY_EXTRA || { tracks: {}, meta: [] };
+function mergeBank(b) {
+  if (!b) return;
+  if (b.tracks) Object.keys(b.tracks).forEach(function (k) { DATA[k] = b.tracks[k]; window.VETRAY_EXTRA.tracks[k] = b.tracks[k]; });
+  if (b.meta) window.VETRAY_EXTRA.meta = window.VETRAY_EXTRA.meta.concat(b.meta);
+}
+mergeBank(window.VETRAY_EXTRA_SA);
+mergeBank(window.VETRAY_EXTRA_LA);
+
 var lang = "fa", track = null, idx = 0, picked = null, results = [], order = [];
 var phase = "choose"; // choose | suggest | challenge | done
 var suggested = null;
@@ -419,7 +430,15 @@ function pickWrongSuggestion(cur) {
   return wrongs[Math.floor(Math.random() * wrongs.length)];
 }
 
-function trackName() { return UI[lang][track]; }
+function trackName() {
+  if (UI[lang][track]) return UI[lang][track];
+  if (window.VETRAY_EXTRA && window.VETRAY_EXTRA.meta) {
+    for (var i = 0; i < window.VETRAY_EXTRA.meta.length; i++) {
+      if (window.VETRAY_EXTRA.meta[i].key === track) return window.VETRAY_EXTRA.meta[i][lang] || window.VETRAY_EXTRA.meta[i].en;
+    }
+  }
+  return track;
+}
 
 function saveAttempt(k, sc, m) {
   attempts.push({ track: k, score: sc, total: m, date: new Date().toISOString() });
@@ -493,12 +512,20 @@ function render() {
   document.getElementById("pbtn").setAttribute("aria-pressed", profileOpen ? "true" : "false");
   if (profileOpen) { renderProfile(); return; }
   if (!track) {
+    var trackBtns = '' +
+      '<button class="track" type="button" data-k="small"><strong>' + u.small + '</strong><span>' + u.smallSub + '</span><em>' + (DATA.small ? DATA.small.length : 7) + ' · ' + u.start + '</em></button>' +
+      '<button class="track" type="button" data-k="large"><strong>' + u.large + '</strong><span>' + u.largeSub + '</span><em>' + (DATA.large ? DATA.large.length : 7) + ' · ' + u.start + '</em></button>';
+    if (window.VETRAY_EXTRA && window.VETRAY_EXTRA.meta) {
+      window.VETRAY_EXTRA.meta.forEach(function (m) {
+        var n = (DATA[m.key] && DATA[m.key].length) ? DATA[m.key].length : 0;
+        var title = lang === 'fa' ? m.fa : m.en;
+        var sub = lang === 'fa' ? m.sub_fa : m.sub_en;
+        trackBtns += '<button class="track" type="button" data-k="' + m.key + '"><strong>' + title + '</strong><span>' + sub + '</span><em>' + n + ' · ' + u.start + '</em></button>';
+      });
+    }
     app.innerHTML =
       '<div><h1>' + u.pick + '</h1><p class="lead">' + u.lead + '</p></div>' +
-      '<div class="tracks">' +
-      '<button class="track" type="button" data-k="small"><strong>' + u.small + '</strong><span>' + u.smallSub + '</span><em>' + u.cases + ' · ' + u.start + '</em></button>' +
-      '<button class="track" type="button" data-k="large"><strong>' + u.large + '</strong><span>' + u.largeSub + '</span><em>' + u.cases + ' · ' + u.start + '</em></button>' +
-      '</div>';
+      '<div class="tracks">' + trackBtns + '</div>';
     Array.prototype.forEach.call(app.querySelectorAll(".track"), function (b) { b.onclick = function () { startTrack(b.getAttribute("data-k")); }; });
     return;
   }
