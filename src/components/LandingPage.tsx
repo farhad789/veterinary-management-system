@@ -10,6 +10,16 @@ import {
   CheckCircle2, Clock, Globe, Layers, ArrowRight, Users,
 } from 'lucide-react';
 
+const QUIZ_TEXT: Record<Lang, { title: string; desc: string; start: string; prep: string }> = {
+  fa: { title: 'کوییز بالینی کوچک‌دامی و بزرگ‌دامی', desc: '۷ کیس کوتاه برای هر مسیر. پاسخ و توضیح را همان لحظه ببینید.', start: 'شروع کوییز', prep: 'بانک سؤال و آمادگی آزمون' },
+  en: { title: 'Small and large animal clinical quiz', desc: '7 short cases per track. See the answer and explanation right away.', start: 'Start the quiz', prep: 'Question bank and exam prep' },
+  ar: { title: 'اختبار سريري للحيوانات الصغيرة والكبيرة', desc: '7 حالات قصيرة لكل مسار. شاهد الإجابة والشرح فورًا.', start: 'ابدأ الاختبار', prep: 'بنك الأسئلة والاستعداد للامتحان' },
+  tr: { title: 'Küçük ve büyük hayvan klinik sınavı', desc: 'Her parkur için 7 kısa vaka. Cevabı ve açıklamayı hemen görün.', start: 'Sınava başla', prep: 'Soru bankası ve sınav hazırlığı' },
+  fr: { title: 'Quiz clinique petits et grands animaux', desc: '7 cas courts par parcours. Voyez la réponse et l’explication tout de suite.', start: 'Commencer le quiz', prep: 'Banque de questions et préparation aux examens' },
+  es: { title: 'Cuestionario clínico de animales pequeños y grandes', desc: '7 casos cortos por ruta. Vea la respuesta y la explicación al instante.', start: 'Empezar el cuestionario', prep: 'Banco de preguntas y preparación de exámenes' },
+  de: { title: 'Klinisches Quiz für Klein- und Großtiere', desc: '7 kurze Fälle pro Bereich. Antwort und Erklärung sofort sehen.', start: 'Quiz starten', prep: 'Fragenbank und Prüfungsvorbereitung' },
+};
+
 export function LandingPage({ lang, onLogin, onTrial }: { lang: Lang; onLogin: () => void; onTrial: () => void }) {
   const dir = isRTL(lang) ? 'rtl' : 'ltr';
   const ForwardIcon = dir === 'rtl' ? ChevronLeft : ChevronRight;
@@ -279,16 +289,12 @@ export function LandingPage({ lang, onLogin, onTrial }: { lang: Lang; onLogin: (
         </div>
       </section>
 
-      {/* Clinical quiz */}
+      {/* Clinical quiz and exam-prep question bank */}
       <section className="max-w-5xl mx-auto px-4 py-8">
         <div className="bg-white/5 border border-white/10 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
-            <h3 className="text-lg font-bold text-white mb-1">
-              {lang === 'fa' ? 'کوییز بالینی کوچک‌دامی و بزرگ‌دامی' : 'Small and large animal clinical quiz'}
-            </h3>
-            <p className="text-slate-400 text-sm">
-              {lang === 'fa' ? '۷ کیس کوتاه برای هر مسیر. پاسخ و توضیح را همان لحظه ببینید.' : '7 short cases per track. See the answer and explanation right away.'}
-            </p>
+            <h3 className="text-lg font-bold text-white mb-1">{QUIZ_TEXT[lang].title}</h3>
+            <p className="text-slate-400 text-sm">{QUIZ_TEXT[lang].desc}</p>
           </div>
           <div className="flex flex-col items-start gap-2">
             <a
@@ -296,13 +302,11 @@ export function LandingPage({ lang, onLogin, onTrial }: { lang: Lang; onLogin: (
               className="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-500 text-white px-6 py-3 rounded-xl font-medium transition"
             >
               <BookOpen className="w-5 h-5" />
-              {lang === 'fa' ? 'شروع کوییز' : 'Start the quiz'}
+              {QUIZ_TEXT[lang].start}
             </a>
-            {lang === 'fa' && (
-              <a href="/prep/index.html" className="text-teal-400 hover:text-teal-300 text-sm underline underline-offset-4">
-                بانک سؤال و آمادگی آزمون
-              </a>
-            )}
+            <a href={`/prep/index.html?lang=${lang}`} className="text-teal-400 hover:text-teal-300 text-sm underline underline-offset-4">
+              {QUIZ_TEXT[lang].prep}
+            </a>
           </div>
         </div>
       </section>

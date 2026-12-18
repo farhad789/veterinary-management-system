@@ -12,6 +12,11 @@ import {
   Settings, LogOut, User, Zap, CheckCircle2, Sparkles,
 } from 'lucide-react';
 
+const PREP_LABEL: Record<Lang, string> = {
+  fa: 'بانک سؤال و آمادگی آزمون', en: 'Question bank and exam prep', ar: 'بنك الأسئلة والاستعداد للامتحان',
+  tr: 'Soru bankası ve sınav hazırlığı', fr: 'Banque de questions et examens', es: 'Banco de preguntas y exámenes', de: 'Fragenbank und Prüfungen',
+};
+
 export type View = 'home' | 'caseInput' | 'reasoning' | 'hypotheses' | 'evidence' | 'tree' | 'decision' | 'summary' | 'tests'
   | 'vaccination' | 'pharmacology' | 'diagnostics' | 'settings' | 'savedCases';
 
@@ -119,17 +124,15 @@ export function Dashboard({ lang, onNavigate, onSignOut }: { lang: Lang; onNavig
                 </button>
               );
             })}
-            {lang === 'fa' && (
-              <a
-                href="/prep/index.html"
-                className="bg-white rounded-2xl p-4 border border-slate-200 hover:border-teal-300 hover:shadow-md transition-all text-center group"
-              >
-                <div className="w-12 h-12 bg-teal-500/20 text-teal-600 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
-                  <GraduationCap className="w-6 h-6" />
-                </div>
-                <p className="text-slate-700 text-sm font-medium">بانک سؤال و آمادگی آزمون</p>
-              </a>
-            )}
+            <a
+              href={`/prep/index.html?lang=${lang}`}
+              className="bg-white rounded-2xl p-4 border border-slate-200 hover:border-teal-300 hover:shadow-md transition-all text-center group"
+            >
+              <div className="w-12 h-12 bg-teal-500/20 text-teal-600 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+                <GraduationCap className="w-6 h-6" />
+              </div>
+              <p className="text-slate-700 text-sm font-medium">{PREP_LABEL[lang]}</p>
+            </a>
           </div>
         </div>
 
