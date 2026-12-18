@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VetRay | بانک سؤال و آمادگی آزمون دامپزشکی</title>
-<meta name="description" content="تمرین سؤال‌های دامپزشکی با پاسخ و توضیح فوری، آزمون زمان‌دار، مرور اشتباهات و سؤال روز.">
+<title>VetRay | Exam prep</title>
+<meta name="description" content="Veterinary practice questions with instant answers, timed exam, missed-question review and question of the day.">
 <style>
 :root {
   --bg: #F2F6F7; --surface: #FFFFFF; --fg: #10262D; --muted: #55707A; --line: #D5E1E5;
@@ -28,6 +28,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .brand b { font-size: 24px; } .brand b span { color: var(--accent); }
 .brand small { display: block; color: var(--muted); font-size: 13px; line-height: 1.3; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.lang button { border: 0; background: transparent; padding: 4px 10px; font-size: 13px; color: var(--muted); }
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.hright { display: flex; align-items: center; gap: 12px; }
 .back { color: var(--muted); font-size: 14px; text-decoration: none; }
 .back:hover { color: var(--accent); }
 h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size: 18px; }
@@ -72,21 +76,92 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><b>Vet<span>Ray</span></b><small>بانک سؤال دامپزشکی</small></div>
-    <a class="back" href="/">بازگشت به سایت</a>
+    <div class="brand"><b>Vet<span>Ray</span></b><small id="sub"></small></div>
+    <div class="hright">
+      <div class="lang" role="group" aria-label="Language"></div>
+      <a class="back" id="back" href="/"></a>
+    </div>
   </header>
   <main id="app" aria-live="polite"></main>
-  <p class="note">این سؤال‌ها برای آموزش دانشجویان و همکاران است و جایگزین معاینه یا تجویز دامپزشک نیست.</p>
+  <p class="note" id="disc"></p>
 </div>
 <script src="bank.js"></script>
+<script src="bank.en.js"></script>
+<script src="bank.ar.js"></script>
 <script>
 (function () {
   var BANK = window.VETRAY_PREP_BANK || [];
-  var CATS = { large: "دام بزرگ", small: "دام کوچک", vaccine: "واکسن و ایمنی زیستی" };
-  var KEY = "vetray_prep_v1";
-  var EXAM_COUNT = 10, EXAM_SECONDS = 12 * 60;
+  var TX = { en: window.VETRAY_PREP_EN || {}, ar: window.VETRAY_PREP_AR || {} };
+  var T = {
+    fa: { title: "آمادگی آزمون دامپزشکی", sub: "بانک سؤال دامپزشکی", back: "بازگشت به سایت",
+      lead: "سؤال را جواب بدهید، همان لحظه پاسخ و توضیح را ببینید. اشتباه‌ها خودکار برای مرور ذخیره می‌شوند.",
+      answered: "پاسخ داده", accuracy: "درستی", review: "برای مرور", saved: "نشان‌شده",
+      startMixed: "شروع تمرین مخلوط", byTopic: "تمرین بر اساس موضوع", seenOf: function (a, b) { return a + " از " + b + " سؤال دیده‌اید"; },
+      tools: "ابزارهای آمادگی", daily: "سؤال روز", dailySub: "یک سؤال تازه برای هر روز",
+      exam: "آزمون زمان‌دار", examSub: function (n, m) { return n + " سؤال، " + m + " دقیقه"; },
+      rev: "مرور اشتباه‌ها", revSub: function (n) { return n + " سؤال منتظر مرور"; }, revNone: "هنوز اشتباهی ثبت نشده",
+      sav: "نشان‌شده‌ها", savSub: function (n) { return n + " سؤال"; }, savNone: "با ستاره نشان کنید",
+      of: function (a, b) { return a + " از " + b; }, next: "بعدی", finish: "پایان", exit: "خروج به صفحه‌ی اصلی",
+      star: "☆ نشان‌کردن", starred: "★ نشان‌شده", right: "درست است", wrongShown: "پاسخ درست در سبز نشان داده شد",
+      result: "نتیجه", timeUp: "زمان تمام شد", pct: function (n) { return n + "٪ درست"; },
+      catRight: function (a, b) { return a + " از " + b + " درست"; }, reviewAnswers: "مرور پاسخ‌ها",
+      correctAns: "پاسخ درست: ", reviewWrong: "مرور اشتباه‌ها", home: "صفحه‌ی اصلی",
+      noBank: "بانک سؤال بارگذاری نشد.",
+      disc: "این سؤال‌ها برای آموزش دانشجویان و همکاران است و جایگزین معاینه یا تجویز دامپزشک نیست.",
+      cats: { large: "دام بزرگ", small: "دام کوچک", vaccine: "واکسن و ایمنی زیستی" } },
+    en: { title: "Veterinary exam prep", sub: "Veterinary question bank", back: "Back to site",
+      lead: "Answer a question and see the answer and explanation right away. Mistakes are saved for review.",
+      answered: "Answered", accuracy: "Correct", review: "To review", saved: "Starred",
+      startMixed: "Start mixed practice", byTopic: "Practice by topic", seenOf: function (a, b) { return a + " of " + b + " questions seen"; },
+      tools: "Prep tools", daily: "Question of the day", dailySub: "One new question every day",
+      exam: "Timed exam", examSub: function (n, m) { return n + " questions, " + m + " minutes"; },
+      rev: "Review mistakes", revSub: function (n) { return n + " waiting for review"; }, revNone: "No mistakes yet",
+      sav: "Starred", savSub: function (n) { return n + " questions"; }, savNone: "Star questions to save them",
+      of: function (a, b) { return a + " of " + b; }, next: "Next", finish: "Finish", exit: "Back to home",
+      star: "☆ Star", starred: "★ Starred", right: "Correct", wrongShown: "The correct answer is shown in green",
+      result: "Result", timeUp: "Time is up", pct: function (n) { return n + "% correct"; },
+      catRight: function (a, b) { return a + " of " + b + " correct"; }, reviewAnswers: "Review answers",
+      correctAns: "Correct answer: ", reviewWrong: "Review mistakes", home: "Home",
+      noBank: "The question bank did not load.",
+      disc: "These questions are for teaching students and colleagues. They do not replace an examination or a veterinarian's prescription.",
+      cats: { large: "Large animal", small: "Small animal", vaccine: "Vaccines and biosecurity" } },
+    ar: { title: "الاستعداد لامتحان الطب البيطري", sub: "بنك أسئلة الطب البيطري", back: "العودة إلى الموقع",
+      lead: "أجب عن السؤال وشاهد الإجابة والشرح فورًا. تُحفظ أخطاؤك تلقائيًا للمراجعة.",
+      answered: "تمت الإجابة", accuracy: "الصحيحة", review: "للمراجعة", saved: "المميّزة",
+      startMixed: "ابدأ تدريبًا متنوعًا", byTopic: "تدرّب حسب الموضوع", seenOf: function (a, b) { return "شاهدت " + a + " من " + b + " سؤالًا"; },
+      tools: "أدوات الاستعداد", daily: "سؤال اليوم", dailySub: "سؤال جديد كل يوم",
+      exam: "اختبار بوقت محدد", examSub: function (n, m) { return n + " أسئلة، " + m + " دقيقة"; },
+      rev: "مراجعة الأخطاء", revSub: function (n) { return n + " سؤالًا بانتظار المراجعة"; }, revNone: "لا أخطاء بعد",
+      sav: "المميّزة", savSub: function (n) { return n + " سؤالًا"; }, savNone: "ميّز الأسئلة بنجمة",
+      of: function (a, b) { return a + " من " + b; }, next: "التالي", finish: "إنهاء", exit: "العودة إلى الرئيسية",
+      star: "☆ تمييز", starred: "★ مميّز", right: "صحيح", wrongShown: "الإجابة الصحيحة باللون الأخضر",
+      result: "النتيجة", timeUp: "انتهى الوقت", pct: function (n) { return n + "٪ صحيحة"; },
+      catRight: function (a, b) { return a + " من " + b + " صحيحة"; }, reviewAnswers: "مراجعة الإجابات",
+      correctAns: "الإجابة الصحيحة: ", reviewWrong: "مراجعة الأخطاء", home: "الرئيسية",
+      noBank: "تعذر تحميل بنك الأسئلة.",
+      disc: "هذه الأسئلة للتعليم للطلاب والزملاء، ولا تغني عن فحص الطبيب البيطري أو وصفته.",
+      cats: { large: "الحيوانات الكبيرة", small: "الحيوانات الصغيرة", vaccine: "اللقاحات والأمان الحيوي" } }
+  };
+  var DIR = { fa: "rtl", ar: "rtl", en: "ltr" };
+  var LOCALE = { fa: "fa-IR", ar: "en-US", en: "en-US" };
+  var KEY = "vetray_prep_v1", EXAM_COUNT = 10, EXAM_SECONDS = 12 * 60;
   var app = document.getElementById("app");
-  var fa = function (n) { return Number(n).toLocaleString("fa-IR"); };
+
+  /* ---- language: ?lang= from the site, else last choice, else Persian. tr/fr/es/de use English. ---- */
+  function pickLang() {
+    var l = null;
+    try { l = new URLSearchParams(location.search).get("lang"); } catch (e) {}
+    if (!l) { try { l = localStorage.getItem("vetray-lang"); } catch (e) {} }
+    if (l === "fa" || l === "ar" || l === "en") return l;
+    return l ? "en" : "fa";
+  }
+  var lang = pickLang();
+  function t() { return T[lang]; }
+  function fa(n) { return Number(n).toLocaleString(LOCALE[lang]); }
+  function qt(q) {
+    if (lang === "fa" || !TX[lang][q.id]) return { q: q.q, o: q.o, e: q.e };
+    return TX[lang][q.id];
+  }
 
   /* ---- storage (can throw in private mode, so always wrapped) ---- */
   function load() {
@@ -98,7 +173,6 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
   function byId(id) { return BANK.filter(function (q) { return q.id === id; })[0]; }
   function has(list, id) { return list.indexOf(id) > -1; }
   function toggle(list, id) { var i = list.indexOf(id); if (i > -1) list.splice(i, 1); else list.push(id); }
-
   function record(q, correct, mode) {
     var r = S.seen[q.id] || { c: 0, w: 0 };
     if (correct) r.c++; else r.w++;
@@ -108,14 +182,13 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
     save();
   }
   function totals() {
-    var c = 0, t = 0;
-    Object.keys(S.seen).forEach(function (k) { c += S.seen[k].c; t += S.seen[k].c + S.seen[k].w; });
-    return { answered: t, pct: t ? Math.round(c * 100 / t) : 0 };
+    var c = 0, n = 0;
+    Object.keys(S.seen).forEach(function (k) { c += S.seen[k].c; n += S.seen[k].c + S.seen[k].w; });
+    return { answered: n, pct: n ? Math.round(c * 100 / n) : 0 };
   }
   function catStats(cat) {
     var ids = BANK.filter(function (q) { return q.cat === cat; });
-    var done = ids.filter(function (q) { return S.seen[q.id]; }).length;
-    return { n: ids.length, done: done };
+    return { n: ids.length, done: ids.filter(function (q) { return S.seen[q.id]; }).length };
   }
 
   /* ---- helpers ---- */
@@ -131,48 +204,59 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
     });
     return el;
   }
-  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function render(nodes) { stopTimer(); app.textContent = ""; [].concat(nodes).forEach(function (n) { app.appendChild(n); }); window.scrollTo(0, 0); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
   var timerId = null;
   function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+  function render(nodes) { stopTimer(); app.textContent = ""; [].concat(nodes).forEach(function (n) { app.appendChild(n); }); window.scrollTo(0, 0); }
   function mmss(s) { var m = Math.floor(s / 60), r = s % 60; return fa(m) + ":" + (r < 10 ? fa(0) : "") + fa(r); }
   function dayIndex() { return Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000); }
 
-  /* ---- home ---- */
-  function home() {
-    var t = totals();
-    var nodes = [
-      h("h1", {}, "آمادگی آزمون دامپزشکی"),
-      h("p", { class: "lead" }, "سؤال را جواب بدهید، همان لحظه پاسخ و توضیح را ببینید. اشتباه‌ها خودکار برای مرور ذخیره می‌شوند."),
-      h("div", { class: "stats" }, [
-        stat(fa(t.answered), "پاسخ داده"), stat(fa(t.pct) + "٪", "درستی"),
-        stat(fa(S.wrong.length), "برای مرور"), stat(fa(S.saved.length), "نشان‌شده")
-      ]),
-      h("button", { class: "primary", onclick: function () { start("practice", shuffle(BANK)); } }, "شروع تمرین مخلوط"),
-      h("h2", {}, "تمرین بر اساس موضوع"),
-      h("div", { class: "grid" }, Object.keys(CATS).map(function (cat) {
-        var c = catStats(cat);
-        return h("button", { class: "card", onclick: function () { start("practice", shuffle(BANK.filter(function (q) { return q.cat === cat; }))); } }, [
-          h("strong", {}, CATS[cat]),
-          h("span", {}, fa(c.done) + " از " + fa(c.n) + " سؤال دیده‌اید"),
-          h("div", { class: "bar" }, [h("i", { style: "width:" + (c.n ? Math.round(c.done * 100 / c.n) : 0) + "%" })])
-        ]);
-      })),
-      h("h2", {}, "ابزارهای آمادگی"),
-      h("div", { class: "grid" }, [
-        tool("سؤال روز", "یک سؤال تازه برای هر روز", function () { start("daily", [BANK[dayIndex() % BANK.length]]); }),
-        tool("آزمون زمان‌دار", fa(EXAM_COUNT) + " سؤال، " + fa(12) + " دقیقه", function () { start("exam", shuffle(BANK).slice(0, EXAM_COUNT)); }),
-        tool("مرور اشتباه‌ها", S.wrong.length ? fa(S.wrong.length) + " سؤال منتظر مرور" : "هنوز اشتباهی ثبت نشده", function () { start("review", shuffle(S.wrong.map(byId).filter(Boolean))); }, !S.wrong.length),
-        tool("نشان‌شده‌ها", S.saved.length ? fa(S.saved.length) + " سؤال" : "با ستاره نشان کنید", function () { start("saved", shuffle(S.saved.map(byId).filter(Boolean))); }, !S.saved.length)
-      ])
-    ];
-    render(nodes);
+  /* ---- shell (header, language switch, direction) ---- */
+  function shell() {
+    document.documentElement.lang = lang; document.documentElement.dir = DIR[lang];
+    document.title = "VetRay | " + t().title;
+    document.getElementById("sub").textContent = t().sub;
+    document.getElementById("back").textContent = t().back;
+    document.getElementById("disc").textContent = t().disc;
+    var box = document.querySelector(".lang"); box.textContent = "";
+    [["fa", "فارسی"], ["ar", "العربية"], ["en", "EN"]].forEach(function (p) {
+      box.appendChild(h("button", { "aria-pressed": lang === p[0] ? "true" : "false", onclick: function () {
+        lang = p[0]; try { localStorage.setItem("vetray-lang", lang); } catch (e) {} shell(); home();
+      } }, p[1]));
+    });
   }
+
+  /* ---- home ---- */
   function stat(v, l) { return h("div", { class: "stat" }, [h("b", {}, v), h("span", {}, l)]); }
   function tool(title, sub, fn, disabled) {
     var b = h("button", { class: "card", onclick: fn }, [h("strong", {}, title), h("span", {}, sub)]);
     if (disabled) b.disabled = true;
     return b;
+  }
+  function home() {
+    var x = totals(), L = t();
+    render([
+      h("h1", {}, L.title),
+      h("p", { class: "lead" }, L.lead),
+      h("div", { class: "stats" }, [stat(fa(x.answered), L.answered), stat(fa(x.pct) + (lang === "en" ? "%" : "٪"), L.accuracy), stat(fa(S.wrong.length), L.review), stat(fa(S.saved.length), L.saved)]),
+      h("button", { class: "primary", onclick: function () { start("practice", shuffle(BANK)); } }, L.startMixed),
+      h("h2", {}, L.byTopic),
+      h("div", { class: "grid" }, Object.keys(L.cats).map(function (cat) {
+        var c = catStats(cat);
+        return h("button", { class: "card", onclick: function () { start("practice", shuffle(BANK.filter(function (q) { return q.cat === cat; }))); } }, [
+          h("strong", {}, L.cats[cat]),
+          h("span", {}, L.seenOf(fa(c.done), fa(c.n))),
+          h("div", { class: "bar" }, [h("i", { style: "width:" + (c.n ? Math.round(c.done * 100 / c.n) : 0) + "%" })])
+        ]);
+      })),
+      h("h2", {}, L.tools),
+      h("div", { class: "grid" }, [
+        tool(L.daily, L.dailySub, function () { start("daily", [BANK[dayIndex() % BANK.length]]); }),
+        tool(L.exam, L.examSub(fa(EXAM_COUNT), fa(12)), function () { start("exam", shuffle(BANK).slice(0, EXAM_COUNT)); }),
+        tool(L.rev, S.wrong.length ? L.revSub(fa(S.wrong.length)) : L.revNone, function () { start("review", shuffle(S.wrong.map(byId).filter(Boolean))); }, !S.wrong.length),
+        tool(L.sav, S.saved.length ? L.savSub(fa(S.saved.length)) : L.savNone, function () { start("saved", shuffle(S.saved.map(byId).filter(Boolean))); }, !S.saved.length)
+      ])
+    ]);
   }
 
   /* ---- session ---- */
@@ -183,22 +267,22 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
     question();
   }
   function question() {
-    var q = run.list[run.i], exam = run.mode === "exam";
+    var q = run.list[run.i], X = qt(q), L = t(), exam = run.mode === "exam";
     var order = shuffle([0, 1, 2, 3].slice(0, q.o.length)), picked = null, locked = false;
     var timerEl = exam ? h("span", { class: "timer" }, mmss(run.left)) : null;
     var optBtns = order.map(function (oi) {
-      var b = h("button", { class: "opt", "aria-pressed": "false", onclick: function () { choose(oi, b); } }, q.o[oi]);
+      var b = h("button", { class: "opt", "aria-pressed": "false", onclick: function () { choose(oi); } }, X.o[oi]);
       b._oi = oi; return b;
     });
     var feedback = h("div", {});
-    var nextBtn = h("button", { class: "primary", onclick: next }, run.i === run.list.length - 1 ? "پایان" : "بعدی");
+    var nextBtn = h("button", { class: "primary", onclick: next }, run.i === run.list.length - 1 ? L.finish : L.next);
     nextBtn.disabled = true;
     var saveBtn = h("button", { class: "save", "aria-pressed": has(S.saved, q.id) ? "true" : "false", onclick: function () {
       toggle(S.saved, q.id); save(); saveBtn.setAttribute("aria-pressed", has(S.saved, q.id) ? "true" : "false");
-      saveBtn.textContent = has(S.saved, q.id) ? "★ نشان‌شده" : "☆ نشان‌کردن";
-    } }, has(S.saved, q.id) ? "★ نشان‌شده" : "☆ نشان‌کردن");
+      saveBtn.textContent = has(S.saved, q.id) ? L.starred : L.star;
+    } }, has(S.saved, q.id) ? L.starred : L.star);
 
-    function choose(oi, btn) {
+    function choose(oi) {
       if (locked) return;
       if (exam) {
         picked = oi;
@@ -210,7 +294,7 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
       record(q, ok, run.mode);
       run.answers.push({ q: q, picked: oi, ok: ok });
       optBtns.forEach(function (b) { b.disabled = true; if (b._oi === q.a) b.classList.add("ok"); else if (b._oi === oi) b.classList.add("bad"); });
-      feedback.appendChild(h("div", { class: "expl " + (ok ? "ok" : "bad") }, [h("b", {}, ok ? "درست است" : "پاسخ درست در سبز نشان داده شد"), q.e]));
+      feedback.appendChild(h("div", { class: "expl " + (ok ? "ok" : "bad") }, [h("b", {}, ok ? L.right : L.wrongShown), X.e]));
       nextBtn.disabled = false; nextBtn.focus();
     }
     function next() {
@@ -222,18 +306,13 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
       if (run.i >= run.list.length) return result();
       question();
     }
-
     render([
-      h("div", { class: "top" }, [
-        h("span", { class: "tag" }, CATS[q.cat]),
-        h("span", {}, fa(run.i + 1) + " از " + fa(run.list.length)),
-        timerEl || h("span", {}, "")
-      ]),
-      h("div", { class: "qbox" }, [h("p", {}, q.q)]),
+      h("div", { class: "top" }, [h("span", { class: "tag" }, L.cats[q.cat]), h("span", {}, L.of(fa(run.i + 1), fa(run.list.length))), timerEl || h("span", {}, "")]),
+      h("div", { class: "qbox" }, [h("p", {}, X.q)]),
       h("div", { class: "opts" }, optBtns),
       feedback,
       h("div", { class: "row" }, [saveBtn, nextBtn]),
-      h("button", { class: "ghost", onclick: home }, "خروج به صفحه‌ی اصلی")
+      h("button", { class: "ghost", onclick: home }, L.exit)
     ]);
     if (exam) {
       timerId = setInterval(function () {
@@ -245,36 +324,36 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
 
   /* ---- result ---- */
   function result(timeUp) {
-    var total = run.list.length, ok = run.answers.filter(function (a) { return a.ok; }).length;
-    var pct = Math.round(ok * 100 / total);
-    var perCat = {};
+    var L = t(), total = run.list.length, ok = run.answers.filter(function (a) { return a.ok; }).length;
+    var pct = Math.round(ok * 100 / total), perCat = {};
     run.list.forEach(function (q) { perCat[q.cat] = perCat[q.cat] || { n: 0, ok: 0 }; perCat[q.cat].n++; });
     run.answers.forEach(function (a) { if (a.ok) perCat[a.q.cat].ok++; });
     var wrong = run.answers.filter(function (a) { return !a.ok; });
     var unanswered = run.list.filter(function (q) { return !run.answers.some(function (a) { return a.q.id === q.id; }); });
     var nodes = [
-      h("h1", {}, timeUp ? "زمان تمام شد" : "نتیجه"),
-      h("div", { class: "score" }, fa(ok) + " از " + fa(total)),
-      h("p", { class: "lead", style: "text-align:center" }, fa(pct) + "٪ درست")
+      h("h1", {}, timeUp ? L.timeUp : L.result),
+      h("div", { class: "score" }, L.of(fa(ok), fa(total))),
+      h("p", { class: "lead", style: "text-align:center" }, L.pct(fa(pct))),
+      h("div", { class: "list" }, Object.keys(perCat).map(function (c) {
+        return h("div", { class: "card" }, [h("strong", {}, L.cats[c]), h("span", {}, L.catRight(fa(perCat[c].ok), fa(perCat[c].n)))]);
+      }))
     ];
-    nodes.push(h("div", { class: "list" }, Object.keys(perCat).map(function (c) {
-      return h("div", { class: "card" }, [h("strong", {}, CATS[c]), h("span", {}, fa(perCat[c].ok) + " از " + fa(perCat[c].n) + " درست")]);
-    })));
     if (run.mode === "exam" && (wrong.length || unanswered.length)) {
-      nodes.push(h("h2", {}, "مرور پاسخ‌ها"));
-      nodes.push(h("div", { class: "list" }, wrong.concat(unanswered.map(function (q) { return { q: q, picked: null }; })).map(function (a) {
-        return h("div", { class: "expl bad" }, [h("b", {}, a.q.q), "پاسخ درست: " + a.q.o[a.q.a] + ". " + a.q.e]);
+      nodes.push(h("h2", {}, L.reviewAnswers));
+      nodes.push(h("div", { class: "list" }, wrong.map(function (a) { return a.q; }).concat(unanswered).map(function (q) {
+        var X = qt(q);
+        return h("div", { class: "expl bad" }, [h("b", {}, X.q), L.correctAns + X.o[q.a] + ". " + X.e]);
       })));
     }
     nodes.push(h("div", { class: "row" }, [
-      wrong.length && run.mode !== "exam" ? h("button", { class: "ghost", onclick: function () { start("review", shuffle(S.wrong.map(byId).filter(Boolean))); } }, "مرور اشتباه‌ها") : h("span", {}, ""),
-      h("button", { class: "primary", onclick: home }, "صفحه‌ی اصلی")
+      wrong.length && run.mode !== "exam" ? h("button", { class: "ghost", onclick: function () { start("review", shuffle(S.wrong.map(byId).filter(Boolean))); } }, L.reviewWrong) : h("span", {}, ""),
+      h("button", { class: "primary", onclick: home }, L.home)
     ]));
     render(nodes);
   }
 
-  if (!BANK.length) app.textContent = "بانک سؤال بارگذاری نشد.";
-  else home();
+  shell();
+  if (!BANK.length) app.textContent = t().noBank; else home();
 })();
 </script>
 </body>
