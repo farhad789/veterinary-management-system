@@ -2,6 +2,7 @@ import type { Lang } from '@/types';
 import { isRTL } from '@/types';
 import { tr } from '@/lib/i18n';
 import { DairyFarmerSection } from '@/components/DairyFarmerSection';
+import { PlansSection } from '@/components/PlansSection';
 import {
   Brain, Sparkles, Shield, Stethoscope, ClipboardList,
   Lightbulb, FileText, Syringe, FlaskConical,
@@ -322,6 +323,9 @@ export function LandingPage({ lang, onLogin, onTrial }: { lang: Lang; onLogin: (
           </button>
         </div>
       </section>
+
+      {/* Subscription plans (payment links) */}
+      <PlansSection lang={lang} />
 
       {/* Disclaimer */}
       <section className="max-w-5xl mx-auto px-4 py-10">
