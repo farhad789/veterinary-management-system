@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VetRay | بانک سؤال و آمادگی آزمون دامپزشکی</title>
+<meta name="description" content="تمرین سؤال‌های دامپزشکی با پاسخ و توضیح فوری، آزمون زمان‌دار، مرور اشتباهات و سؤال روز.">
+<style>
+:root {
+  --bg: #F2F6F7; --surface: #FFFFFF; --fg: #10262D; --muted: #55707A; --line: #D5E1E5;
+  --accent: #0B7F86; --accent-fg: #FFFFFF;
+  --ok: #1C7C4B; --ok-bg: #E3F4EA; --bad: #B3342B; --bad-bg: #FBE7E5;
+  --font: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0C1A1F; --surface: #132830; --fg: #E6F1F3; --muted: #8FAAB3; --line: #25414A;
+    --accent: #3CC1C7; --accent-fg: #07272A; --ok: #5CCB8D; --ok-bg: #12301F; --bad: #F0877F; --bad-bg: #3A1815;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.7;
+  padding: 20px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
+.wrap { max-width: 720px; margin-inline: auto; display: flex; flex-direction: column; gap: 18px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.brand b { font-size: 24px; } .brand b span { color: var(--accent); }
+.brand small { display: block; color: var(--muted); font-size: 13px; line-height: 1.3; }
+.back { color: var(--muted); font-size: 14px; text-decoration: none; }
+.back:hover { color: var(--accent); }
+h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size: 18px; }
+.lead { color: var(--muted); margin: 0; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 6px; text-align: center; min-width: 0; }
+.stat b { display: block; font-size: 20px; color: var(--accent); } .stat span { font-size: 12px; color: var(--muted); }
+.primary { background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 12px; padding: 14px 18px; font-weight: 700; width: 100%; }
+.ghost { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.ghost:hover:not(:disabled) { border-color: var(--accent); }
+.ghost:disabled { opacity: .5; cursor: not-allowed; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.card { text-align: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.card:hover:not(:disabled) { border-color: var(--accent); }
+.card strong { font-size: 17px; } .card span { color: var(--muted); font-size: 13px; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--muted); }
+.tag { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 12px; }
+.timer { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--fg); }
+.qbox { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.qbox p { margin: 0; font-size: 18px; line-height: 1.8; }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+.opt { text-align: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.opt.ok { background: var(--ok-bg); border-color: var(--ok); }
+.opt.bad { background: var(--bad-bg); border-color: var(--bad); }
+.opt:disabled { cursor: default; }
+.expl { background: var(--surface); border-inline-start: 4px solid var(--accent); border-radius: 8px; padding: 12px 14px; }
+.expl.ok { border-color: var(--ok); } .expl.bad { border-color: var(--bad); }
+.expl b { display: block; margin-bottom: 2px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; } .row > * { flex: 1; }
+.score { font-size: 40px; font-weight: 800; color: var(--accent); text-align: center; }
+.list { display: flex; flex-direction: column; gap: 10px; }
+.note { color: var(--muted); font-size: 12.5px; text-align: center; margin: 8px 0 0; }
+.save { background: none; border: 0; color: var(--muted); font-size: 14px; padding: 4px 8px; }
+.save[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
+@media (max-width: 380px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><b>Vet<span>Ray</span></b><small>بانک سؤال دامپزشکی</small></div>
+    <a class="back" href="/">بازگشت به سایت</a>
+  </header>
+  <main id="app" aria-live="polite"></main>
+  <p class="note">این سؤال‌ها برای آموزش دانشجویان و همکاران است و جایگزین معاینه یا تجویز دامپزشک نیست.</p>
+</div>
+<script src="bank.js"></script>
+<script>
+(function () {
+  var BANK = window.VETRAY_PREP_BANK || [];
+  var CATS = { large: "دام بزرگ", small: "دام کوچک", vaccine: "واکسن و ایمنی زیستی" };
+  var KEY = "vetray_prep_v1";
+  var EXAM_COUNT = 10, EXAM_SECONDS = 12 * 60;
+  var app = document.getElementById("app");
+  var fa = function (n) { return Number(n).toLocaleString("fa-IR"); };
+
+  /* ---- storage (can throw in private mode, so always wrapped) ---- */
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.seen) return s; } catch (e) {}
+    return { seen: {}, wrong: [], saved: [] };
+  }
+  var S = load();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function byId(id) { return BANK.filter(function (q) { return q.id === id; })[0]; }
+  function has(list, id) { return list.indexOf(id) > -1; }
+  function toggle(list, id) { var i = list.indexOf(id); if (i > -1) list.splice(i, 1); else list.push(id); }
+
+  function record(q, correct, mode) {
+    var r = S.seen[q.id] || { c: 0, w: 0 };
+    if (correct) r.c++; else r.w++;
+    S.seen[q.id] = r;
+    if (!correct && !has(S.wrong, q.id)) S.wrong.push(q.id);
+    if (correct && mode === "review") { var i = S.wrong.indexOf(q.id); if (i > -1) S.wrong.splice(i, 1); }
+    save();
+  }
+  function totals() {
+    var c = 0, t = 0;
+    Object.keys(S.seen).forEach(function (k) { c += S.seen[k].c; t += S.seen[k].c + S.seen[k].w; });
+    return { answered: t, pct: t ? Math.round(c * 100 / t) : 0 };
+  }
+  function catStats(cat) {
+    var ids = BANK.filter(function (q) { return q.cat === cat; });
+    var done = ids.filter(function (q) { return S.seen[q.id]; }).length;
+    return { n: ids.length, done: done };
+  }
+
+  /* ---- helpers ---- */
+  function h(tag, attrs, kids) {
+    var el = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "class") el.className = attrs[k];
+      else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), attrs[k]);
+      else el.setAttribute(k, attrs[k]);
+    });
+    [].concat(kids === undefined ? [] : kids).forEach(function (c) {
+      el.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return el;
+  }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function render(nodes) { stopTimer(); app.textContent = ""; [].concat(nodes).forEach(function (n) { app.appendChild(n); }); window.scrollTo(0, 0); }
+  var timerId = null;
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+  function mmss(s) { var m = Math.floor(s / 60), r = s % 60; return fa(m) + ":" + (r < 10 ? fa(0) : "") + fa(r); }
+  function dayIndex() { return Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000); }
+
+  /* ---- home ---- */
+  function home() {
+    var t = totals();
+    var nodes = [
+      h("h1", {}, "آمادگی آزمون دامپزشکی"),
+      h("p", { class: "lead" }, "سؤال را جواب بدهید، همان لحظه پاسخ و توضیح را ببینید. اشتباه‌ها خودکار برای مرور ذخیره می‌شوند."),
+      h("div", { class: "stats" }, [
+        stat(fa(t.answered), "پاسخ داده"), stat(fa(t.pct) + "٪", "درستی"),
+        stat(fa(S.wrong.length), "برای مرور"), stat(fa(S.saved.length), "نشان‌شده")
+      ]),
+      h("button", { class: "primary", onclick: function () { start("practice", shuffle(BANK)); } }, "شروع تمرین مخلوط"),
+      h("h2", {}, "تمرین بر اساس موضوع"),
+      h("div", { class: "grid" }, Object.keys(CATS).map(function (cat) {
+        var c = catStats(cat);
+        return h("button", { class: "card", onclick: function () { start("practice", shuffle(BANK.filter(function (q) { return q.cat === cat; }))); } }, [
+          h("strong", {}, CATS[cat]),
+          h("span", {}, fa(c.done) + " از " + fa(c.n) + " سؤال دیده‌اید"),
+          h("div", { class: "bar" }, [h("i", { style: "width:" + (c.n ? Math.round(c.done * 100 / c.n) : 0) + "%" })])
+        ]);
+      })),
+      h("h2", {}, "ابزارهای آمادگی"),
+      h("div", { class: "grid" }, [
+        tool("سؤال روز", "یک سؤال تازه برای هر روز", function () { start("daily", [BANK[dayIndex() % BANK.length]]); }),
+        tool("آزمون زمان‌دار", fa(EXAM_COUNT) + " سؤال، " + fa(12) + " دقیقه", function () { start("exam", shuffle(BANK).slice(0, EXAM_COUNT)); }),
+        tool("مرور اشتباه‌ها", S.wrong.length ? fa(S.wrong.length) + " سؤال منتظر مرور" : "هنوز اشتباهی ثبت نشده", function () { start("review", shuffle(S.wrong.map(byId).filter(Boolean))); }, !S.wrong.length),
+        tool("نشان‌شده‌ها", S.saved.length ? fa(S.saved.length) + " سؤال" : "با ستاره نشان کنید", function () { start("saved", shuffle(S.saved.map(byId).filter(Boolean))); }, !S.saved.length)
+      ])
+    ];
+    render(nodes);
+  }
+  function stat(v, l) { return h("div", { class: "stat" }, [h("b", {}, v), h("span", {}, l)]); }
+  function tool(title, sub, fn, disabled) {
+    var b = h("button", { class: "card", onclick: fn }, [h("strong", {}, title), h("span", {}, sub)]);
+    if (disabled) b.disabled = true;
+    return b;
+  }
+
+  /* ---- session ---- */
+  var run = null;
+  function start(mode, list) {
+    if (!list.length) return home();
+    run = { mode: mode, list: list, i: 0, answers: [], left: EXAM_SECONDS };
+    question();
+  }
+  function question() {
+    var q = run.list[run.i], exam = run.mode === "exam";
+    var order = shuffle([0, 1, 2, 3].slice(0, q.o.length)), picked = null, locked = false;
+    var timerEl = exam ? h("span", { class: "timer" }, mmss(run.left)) : null;
+    var optBtns = order.map(function (oi) {
+      var b = h("button", { class: "opt", "aria-pressed": "false", onclick: function () { choose(oi, b); } }, q.o[oi]);
+      b._oi = oi; return b;
+    });
+    var feedback = h("div", {});
+    var nextBtn = h("button", { class: "primary", onclick: next }, run.i === run.list.length - 1 ? "پایان" : "بعدی");
+    nextBtn.disabled = true;
+    var saveBtn = h("button", { class: "save", "aria-pressed": has(S.saved, q.id) ? "true" : "false", onclick: function () {
+      toggle(S.saved, q.id); save(); saveBtn.setAttribute("aria-pressed", has(S.saved, q.id) ? "true" : "false");
+      saveBtn.textContent = has(S.saved, q.id) ? "★ نشان‌شده" : "☆ نشان‌کردن";
+    } }, has(S.saved, q.id) ? "★ نشان‌شده" : "☆ نشان‌کردن");
+
+    function choose(oi, btn) {
+      if (locked) return;
+      if (exam) {
+        picked = oi;
+        optBtns.forEach(function (b) { b.setAttribute("aria-pressed", b._oi === oi ? "true" : "false"); });
+        nextBtn.disabled = false; return;
+      }
+      locked = true; picked = oi;
+      var ok = oi === q.a;
+      record(q, ok, run.mode);
+      run.answers.push({ q: q, picked: oi, ok: ok });
+      optBtns.forEach(function (b) { b.disabled = true; if (b._oi === q.a) b.classList.add("ok"); else if (b._oi === oi) b.classList.add("bad"); });
+      feedback.appendChild(h("div", { class: "expl " + (ok ? "ok" : "bad") }, [h("b", {}, ok ? "درست است" : "پاسخ درست در سبز نشان داده شد"), q.e]));
+      nextBtn.disabled = false; nextBtn.focus();
+    }
+    function next() {
+      if (exam) {
+        run.answers.push({ q: q, picked: picked, ok: picked === q.a });
+        if (picked !== null) record(q, picked === q.a, "exam");
+      }
+      run.i++;
+      if (run.i >= run.list.length) return result();
+      question();
+    }
+
+    render([
+      h("div", { class: "top" }, [
+        h("span", { class: "tag" }, CATS[q.cat]),
+        h("span", {}, fa(run.i + 1) + " از " + fa(run.list.length)),
+        timerEl || h("span", {}, "")
+      ]),
+      h("div", { class: "qbox" }, [h("p", {}, q.q)]),
+      h("div", { class: "opts" }, optBtns),
+      feedback,
+      h("div", { class: "row" }, [saveBtn, nextBtn]),
+      h("button", { class: "ghost", onclick: home }, "خروج به صفحه‌ی اصلی")
+    ]);
+    if (exam) {
+      timerId = setInterval(function () {
+        run.left--; timerEl.textContent = mmss(Math.max(run.left, 0));
+        if (run.left <= 0) { stopTimer(); if (picked !== null) { run.answers.push({ q: q, picked: picked, ok: picked === q.a }); record(q, picked === q.a, "exam"); } result(true); }
+      }, 1000);
+    }
+  }
+
+  /* ---- result ---- */
+  function result(timeUp) {
+    var total = run.list.length, ok = run.answers.filter(function (a) { return a.ok; }).length;
+    var pct = Math.round(ok * 100 / total);
+    var perCat = {};
+    run.list.forEach(function (q) { perCat[q.cat] = perCat[q.cat] || { n: 0, ok: 0 }; perCat[q.cat].n++; });
+    run.answers.forEach(function (a) { if (a.ok) perCat[a.q.cat].ok++; });
+    var wrong = run.answers.filter(function (a) { return !a.ok; });
+    var unanswered = run.list.filter(function (q) { return !run.answers.some(function (a) { return a.q.id === q.id; }); });
+    var nodes = [
+      h("h1", {}, timeUp ? "زمان تمام شد" : "نتیجه"),
+      h("div", { class: "score" }, fa(ok) + " از " + fa(total)),
+      h("p", { class: "lead", style: "text-align:center" }, fa(pct) + "٪ درست")
+    ];
+    nodes.push(h("div", { class: "list" }, Object.keys(perCat).map(function (c) {
+      return h("div", { class: "card" }, [h("strong", {}, CATS[c]), h("span", {}, fa(perCat[c].ok) + " از " + fa(perCat[c].n) + " درست")]);
+    })));
+    if (run.mode === "exam" && (wrong.length || unanswered.length)) {
+      nodes.push(h("h2", {}, "مرور پاسخ‌ها"));
+      nodes.push(h("div", { class: "list" }, wrong.concat(unanswered.map(function (q) { return { q: q, picked: null }; })).map(function (a) {
+        return h("div", { class: "expl bad" }, [h("b", {}, a.q.q), "پاسخ درست: " + a.q.o[a.q.a] + ". " + a.q.e]);
+      })));
+    }
+    nodes.push(h("div", { class: "row" }, [
+      wrong.length && run.mode !== "exam" ? h("button", { class: "ghost", onclick: function () { start("review", shuffle(S.wrong.map(byId).filter(Boolean))); } }, "مرور اشتباه‌ها") : h("span", {}, ""),
+      h("button", { class: "primary", onclick: home }, "صفحه‌ی اصلی")
+    ]));
+    render(nodes);
+  }
+
+  if (!BANK.length) app.textContent = "بانک سؤال بارگذاری نشد.";
+  else home();
+})();
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@ import type { Lang } from '@/types';
 import { isRTL } from '@/types';
 import { tr } from '@/lib/i18n';
 import { DairyFarmerSection } from '@/components/DairyFarmerSection';
+import { PlansSection } from '@/components/PlansSection';
 import {
   Brain, Sparkles, Shield, Stethoscope, ClipboardList,
   Lightbulb, FileText, Syringe, FlaskConical,
@@ -289,13 +290,20 @@ export function LandingPage({ lang, onLogin, onTrial }: { lang: Lang; onLogin: (
               {lang === 'fa' ? '۷ کیس کوتاه برای هر مسیر. پاسخ و توضیح را همان لحظه ببینید.' : '7 short cases per track. See the answer and explanation right away.'}
             </p>
           </div>
-          <a
-            href="/quiz/index.html"
-            className="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-500 text-white px-6 py-3 rounded-xl font-medium transition"
-          >
-            <BookOpen className="w-5 h-5" />
-            {lang === 'fa' ? 'شروع کوییز' : 'Start the quiz'}
-          </a>
+          <div className="flex flex-col items-start gap-2">
+            <a
+              href="/quiz/index.html"
+              className="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-500 text-white px-6 py-3 rounded-xl font-medium transition"
+            >
+              <BookOpen className="w-5 h-5" />
+              {lang === 'fa' ? 'شروع کوییز' : 'Start the quiz'}
+            </a>
+            {lang === 'fa' && (
+              <a href="/prep/index.html" className="text-teal-400 hover:text-teal-300 text-sm underline underline-offset-4">
+                بانک سؤال و آمادگی آزمون
+              </a>
+            )}
+          </div>
         </div>
       </section>
 
@@ -322,6 +330,9 @@ export function LandingPage({ lang, onLogin, onTrial }: { lang: Lang; onLogin: (
           </button>
         </div>
       </section>
+
+      {/* Subscription plans (payment links) */}
+      <PlansSection lang={lang} />
 
       {/* Disclaimer */}
       <section className="max-w-5xl mx-auto px-4 py-10">
