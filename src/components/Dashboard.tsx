@@ -4,8 +4,9 @@ import { isRTL, USER_ROLES } from '@/types';
 import { tr, trRole, trFn } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
+import { PlansSection } from '@/components/PlansSection';
 import {
-  Plus, Stethoscope, FlaskConical, Syringe, AlertTriangle, FileText,
+  GraduationCap, Plus, Stethoscope, FlaskConical, Syringe, AlertTriangle, FileText,
   Brain, Clock, Calendar, PawPrint, ChevronLeft, ChevronRight,
   Activity, Lightbulb, ClipboardList, ListTree, Play, Microscope,
   Settings, LogOut, User, Zap, CheckCircle2, Sparkles,
@@ -118,8 +119,22 @@ export function Dashboard({ lang, onNavigate, onSignOut }: { lang: Lang; onNavig
                 </button>
               );
             })}
+            {lang === 'fa' && (
+              <a
+                href="/prep/index.html"
+                className="bg-white rounded-2xl p-4 border border-slate-200 hover:border-teal-300 hover:shadow-md transition-all text-center group"
+              >
+                <div className="w-12 h-12 bg-teal-500/20 text-teal-600 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+                  <GraduationCap className="w-6 h-6" />
+                </div>
+                <p className="text-slate-700 text-sm font-medium">بانک سؤال و آمادگی آزمون</p>
+              </a>
+            )}
           </div>
         </div>
+
+        {/* Subscription plans (payment links) */}
+        <PlansSection lang={lang} light />
 
         {/* Recent cases */}
         <div>

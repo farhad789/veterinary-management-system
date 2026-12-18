@@ -10,7 +10,7 @@ const PLANS: { id: string; url: string; price?: string; label: Record<'fa' | 'en
   { id: 'yearly', url: 'https://nowpayments.io/payment/?iid=4754149057', label: { fa: 'یک‌ساله', en: 'Yearly', ar: 'سنوي' } },
 ];
 
-export function PlansSection({ lang }: { lang: Lang }) {
+export function PlansSection({ lang, light = false }: { lang: Lang; light?: boolean }) {
   const l: 'fa' | 'en' | 'ar' = lang === 'fa' ? 'fa' : lang === 'ar' ? 'ar' : 'en';
   const title = { fa: 'اشتراک VetRay', en: 'VetRay subscription', ar: 'اشتراك VetRay' }[l];
   const note = {
@@ -20,11 +20,20 @@ export function PlansSection({ lang }: { lang: Lang }) {
   }[l];
   const pay = { fa: 'پرداخت', en: 'Pay', ar: 'ادفع' }[l];
 
+  const box = light ? 'bg-white border-slate-200' : 'bg-white/5 border-white/10';
+  const head = light ? 'text-slate-800' : 'text-white';
+  const sub = light ? 'text-slate-500' : 'text-slate-400';
+  const row = light
+    ? 'bg-slate-50 hover:bg-white border-slate-200 hover:border-teal-300 text-slate-800'
+    : 'bg-white/5 hover:bg-white/10 border-white/10 hover:border-teal-500/40 text-white';
+  const accent = light ? 'text-teal-600' : 'text-teal-400';
+  const priceCls = light ? 'text-slate-600' : 'text-slate-300';
+
   return (
-    <section className="max-w-5xl mx-auto px-4 py-8" id="plans">
-      <div className="bg-white/5 border border-white/10 rounded-2xl p-6 max-w-xl mx-auto">
-        <h3 className="text-lg font-bold text-white text-center mb-1">{title}</h3>
-        <p className="text-slate-400 text-sm text-center mb-5">{note}</p>
+    <section className={light ? '' : 'max-w-5xl mx-auto px-4 py-8'} id="plans">
+      <div className={`${box} border rounded-2xl p-6 max-w-xl mx-auto`}>
+        <h3 className={`text-lg font-bold ${head} text-center mb-1`}>{title}</h3>
+        <p className={`${sub} text-sm text-center mb-5`}>{note}</p>
         <ul className="flex flex-col gap-3">
           {PLANS.map(p => (
             <li key={p.id}>
@@ -32,11 +41,11 @@ export function PlansSection({ lang }: { lang: Lang }) {
                 href={p.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between gap-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-teal-500/40 rounded-xl px-4 py-3 text-white transition"
+                className={`flex items-center justify-between gap-3 ${row} border rounded-xl px-4 py-3 transition`}
               >
                 <span className="font-medium">{p.label[l]}</span>
-                <span className="inline-flex items-center gap-2 text-teal-400 text-sm">
-                  {p.price && <span className="text-slate-300">{p.price}</span>}
+                <span className={`inline-flex items-center gap-2 ${accent} text-sm`}>
+                  {p.price && <span className={priceCls}>{p.price}</span>}
                   {pay}
                   <ExternalLink className="w-4 h-4" />
                 </span>
