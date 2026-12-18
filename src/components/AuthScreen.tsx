@@ -95,10 +95,11 @@ export function AuthScreen({ lang, onAuthSuccess, onBack }: { lang: Lang; onAuth
           {step === 'email' && (
             <>
               <label className="block text-sm font-medium text-slate-300 mb-2">{tr('email', lang)}</label>
-              <div className="relative mb-4">
+              <div className="relative mb-4" data-clarity-mask="true">
                 <Mail className="absolute top-1/2 -translate-y-1/2 left-3 w-5 h-5 text-slate-400" />
                 <input
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && handleSendCode()}
@@ -138,11 +139,12 @@ export function AuthScreen({ lang, onAuthSuccess, onBack }: { lang: Lang; onAuth
                 {tr('codeSent', lang)}
               </div>
               <label className="block text-sm font-medium text-slate-300 mb-2">{tr('enterCode', lang)}</label>
-              <div className="relative mb-4">
+              <div className="relative mb-4" data-clarity-mask="true">
                 <KeyRound className="absolute top-1/2 -translate-y-1/2 left-3 w-5 h-5 text-slate-400" />
                 <input
                   type="text"
                   inputMode="numeric"
+                  autoComplete="one-time-code"
                   maxLength={6}
                   value={code}
                   onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
