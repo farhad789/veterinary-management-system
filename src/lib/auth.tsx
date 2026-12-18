@@ -32,6 +32,12 @@ const demoUser: UserProfile = {
   createdAt: new Date().toISOString(),
 };
 
+function trackClarityEvent(eventName: string) {
+  if (typeof window === 'undefined') return;
+  const clarity = (window as Window & { clarity?: (...args: unknown[]) => void }).clarity;
+  clarity?.('event', eventName);
+}
+
 function mapNetworkError(lang: Lang, err: unknown): string {
   console.error('[Auth] Network error:', err);
   const messages: Record<Lang, string> = {
@@ -87,7 +93,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const trialEnd = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000);
     const newProfile = { id: session.user.id, email: session.user.email || '', role: null, preferred_lang: lang, trial_started_at: now.toISOString(), trial_ends_at: trialEnd.toISOString(), subscribed: false, subscription_status: 'TRIAL_ACTIVE' as const };
     const { error } = await supabase.from('user_profiles').insert(newProfile);
-    if (!error) setUser({ id: newProfile.id, email: newProfile.email, role: null, preferredLang: lang, trialStartedAt: newProfile.trial_started_at, trialEndsAt: newProfile.trial_ends_at, subscribed: false, createdAt: now.toISOString() });
+    if (!error) {
+      setUser({ id: newProfile.id, email: newProfile.email, role: null, preferredLang: lang, trialStartedAt: newProfile.trial_started_at, trialEndsAt: newProfile.trial_ends_at, subscribed: false, createdAt: now.toISOString() });
+      // Send only a generic event name; never send email, user ID, or profile data to Clarity.
+      trackClarityEvent('registration_completed');
+    }
   }, [fetchProfile, isDemo]);
 
   useEffect(() => {
