@@ -91,6 +91,11 @@ export function LandingPage({ lang, onLogin, onTrial }: { lang: Lang; onLogin: (
 
   return (
     <div dir={dir} className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800">
+      {/* Purpose banner (always English) */}
+      <div dir="ltr" lang="en" className="bg-teal-600/20 border-b border-teal-500/30 px-4 py-2 text-center text-sm text-teal-100">
+        This site is designed for novel exams and to help livestock farmers make critical decisions in crisis situations.
+      </div>
+
       {/* Nav */}
       <nav className="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-lg border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
