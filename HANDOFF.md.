@@ -6,7 +6,9 @@ Keep it short. Rewrite the "Current state" sections each time. Only the Log grow
 
 ## Current state
 
-**Goal right now:** Continue the existing FarmProfit-to-VetRay cloud handoff. Keep FarmProfit private, preserve VetRay's existing application/auth/database, and record only verified changes.
+**Goal right now:** Build VetRay as both a veterinary decision-support product and a bilingual editorial media brand covering veterinary medicine, animal health, AI, software and practical technology. Keep the product/auth/database intact; keep FarmProfit private and preserve its existing handoff constraints.
+
+**VetRay Insights editorial media (branch `change/vetray-editorial-media`, NOT merged):** Added a standalone static media hub under `public/media/` covering veterinary medicine, animal health/nutrition, AI and digital veterinary tools, software/automation, veterinary business, and research explainers. Added an opening editorial article on responsible AI use in veterinary practice, plus Advertise, Write for Us and Editorial Policy pages. The landing page now links to Insights & Media (Persian label: «مجله و مقالات»). Pages are lightweight, responsive and independent of Supabase/auth; no new dependencies or database changes. Canonical URLs are intentionally omitted until the production hostname is confirmed. The media hub supports Persian/English copy on its homepage; article and policy pages are English for this first release. Advertiser page deliberately makes no unverified traffic, DA/DR or rate-card claims and explains sponsored-link disclosure. Dedicated advertiser and contributor contact channels are not yet configured; the pages disclose this clearly rather than inventing an email or form. No build, mobile or browser test has been run in this hosted GitHub-only pass. Preview and review the branch before merging; do not claim it is live.
 
 **Repositories and verified state:**
 - Private source of truth: `farhad789/farmprofit`, default branch `main`, latest observed commit `b6138fc96c46cf819dc28811936731f2fb49794c` (2026-11-07).
@@ -75,6 +77,8 @@ Keep it short. Rewrite the "Current state" sections each time. Only the Log grow
 
 ## Log (newest first)
 Format: `YYYY-MM-DD HH:MM | agent name | what I did | files changed | what the next agent should do`
+
+- 2026-12-21 | ChatGPT | Created the VetRay Insights editorial-media foundation on branch `change/vetray-editorial-media`: media hub, AI-in-veterinary-practice article, advertiser information, contributor guidelines, editorial policy, and landing-page link; no auth, database, or deployment changes; build and browser checks remain pending | `public/media/**`, `src/components/LandingPage.tsx`, `HANDOFF.md.` | Open the PR deploy preview, verify mobile/RTL and content; configure a verified business contact before accepting sponsorships, then owner approves merge and publication.
 
 - 2026-12-18 | Claude | Localized the landing quiz section and Dashboard tile to 7 languages and added English and Arabic to the prep page on branch `change/quiz-languages`; typecheck, build and smoke test pass. Production Netlify deploy still NOT done: `netlify-mcp.netlify.app` is blocked in this environment (403) and production deploys come from Bolt (api) | `public/prep/*`, `src/components/LandingPage.tsx`, `src/components/Dashboard.tsx`, `HANDOFF.md.` | Owner reviews EN/AR text, merges, then syncs in Bolt and clicks Publish.
 - 2026-12-18 | Claude | Merged PR #9 to `main` (`0665d1a`), closed #7 and #8, and corrected the stale "not merged" lines in this file | `HANDOFF.md.` | Owner syncs in Bolt and publishes, reviews the 28 questions, gives prices; decide how paid users get activated (no webhook yet).

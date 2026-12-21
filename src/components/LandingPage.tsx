@@ -109,6 +109,12 @@ export function LandingPage({ lang, onLogin, onTrial }: { lang: Lang; onLogin: (
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <a
+              href={`/media/?lang=${lang}`}
+              className="px-3 py-2 text-teal-300 hover:text-white text-sm font-medium transition"
+            >
+              {lang === 'fa' ? 'مجله و مقالات' : 'Insights & Media'}
+            </a>
             <button
               onClick={onLogin}
               className="px-4 py-2 text-slate-300 hover:text-white text-sm font-medium transition"
