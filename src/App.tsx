@@ -212,7 +212,7 @@ export default function App() {
         </header>
 
         <main className="flex-1 overflow-auto p-4 lg:p-8">
-          {view === 'home' && <Dashboard lang={lang} onNavigate={setView} onSignOut={handleSignOut} onLanguageChange={setLang} />}
+          {view === 'home' && <Dashboard lang={lang} onNavigate={setView} onSignOut={handleSignOut} />}
           {view === 'caseInput' && <CaseInputView lang={lang} onRun={handleRun} onLoadSample={(c) => { setInput(c); setView('caseInput'); }} initialInput={input} />}
           {view === 'reasoning' && (output ? <ReasoningView output={output} lang={lang} onBack={() => setView('caseInput')} onNavigate={setView} /> : <NoOutputView lang={lang} onStart={() => setView('caseInput')} />)}
           {view === 'hypotheses' && (output ? <HypothesesView output={output} lang={lang} /> : <NoOutputView lang={lang} onStart={() => setView('caseInput')} />)}
