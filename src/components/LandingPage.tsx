@@ -1,4 +1,5 @@
 import type { Lang } from '@/types';
+import { LANG_LABELS } from '@/types';
 import { isRTL } from '@/types';
 import { tr } from '@/lib/i18n';
 import { DairyFarmerSection } from '@/components/DairyFarmerSection';
@@ -20,7 +21,7 @@ const QUIZ_TEXT: Record<Lang, { title: string; desc: string; start: string; prep
   de: { title: 'Klinisches Quiz für Klein- und Großtiere', desc: '7 kurze Fälle pro Bereich. Antwort und Erklärung sofort sehen.', start: 'Quiz starten', prep: 'Fragenbank und Prüfungsvorbereitung' },
 };
 
-export function LandingPage({ lang, onLogin, onTrial }: { lang: Lang; onLogin: () => void; onTrial: () => void }) {
+export function LandingPage({ lang, onLanguageChange, onLogin, onTrial }: { lang: Lang; onLanguageChange: (lang: Lang) => void; onLogin: () => void; onTrial: () => void }) {
   const dir = isRTL(lang) ? 'rtl' : 'ltr';
   const ForwardIcon = dir === 'rtl' ? ChevronLeft : ChevronRight;
 
@@ -109,6 +110,18 @@ export function LandingPage({ lang, onLogin, onTrial }: { lang: Lang; onLogin: (
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <label className="sr-only" htmlFor="landing-language">{tr('language', lang)}</label>
+            <select
+              id="landing-language"
+              value={lang}
+              onChange={(event) => onLanguageChange(event.target.value as Lang)}
+              className="max-w-[8rem] rounded-lg border border-white/20 bg-slate-800 px-2 py-2 text-sm text-white"
+              aria-label={tr('language', lang)}
+            >
+              {(Object.keys(LANG_LABELS) as Lang[]).map(code => (
+                <option key={code} value={code} className="text-slate-900">{LANG_LABELS[code].native}</option>
+              ))}
+            </select>
             <a
               href={`/media/?lang=${lang}`}
               className="px-3 py-2 text-teal-300 hover:text-white text-sm font-medium transition"
