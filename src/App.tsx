@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   Brain, Home, FlaskConical, TreePine, AlertTriangle, ClipboardList,
   Plus, Check, X, ChevronRight, ChevronDown, ChevronLeft, FileText,
@@ -10,7 +10,7 @@ import type {
   ClinicalInput, Species, ReasoningOutput, HypothesisResult,
   ReasoningTreeNode, Lang, SampleCase, UserRole,
 } from '@/types';
-import { isRTL } from '@/types';
+import { isRTL, LANG_LABELS } from '@/types';
 import { runReasoning } from '@/engine/reasoningEngine';
 import { runAllTests, type TestResult } from '@/engine/tests';
 import { clinicalSigns } from '@/knowledge/clinicalSigns';
@@ -29,14 +29,31 @@ type Phase = 'language' | 'landing' | 'auth' | 'role' | 'app';
 
 export default function App() {
   const { user, loading, signOut, updateProfile, ensureProfile } = useAuth();
-  const [lang, setLang] = useState<Lang>('fa');
-  const [phase, setPhase] = useState<Phase>('language');
+  const [lang, setLang] = useState<Lang>(() => {
+    try {
+      const saved = window.localStorage.getItem('vetray-lang');
+      if (saved && Object.prototype.hasOwnProperty.call(LANG_LABELS, saved)) return saved as Lang;
+    } catch { /* Storage may be unavailable in private browsing. */ }
+    return 'fa';
+  });
+  const [phase, setPhase] = useState<Phase>(() => {
+    try {
+      const saved = window.localStorage.getItem('vetray-lang');
+      return saved && Object.prototype.hasOwnProperty.call(LANG_LABELS, saved) ? 'landing' : 'language';
+    } catch { return 'language'; }
+  });
   const [view, setView] = useState<View>('home');
   const [input, setInput] = useState<ClinicalInput | null>(null);
   const [output, setOutput] = useState<ReasoningOutput | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const dir = isRTL(lang) ? 'rtl' : 'ltr';
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = dir;
+    try { window.localStorage.setItem('vetray-lang', lang); } catch { /* Keep the in-memory selection. */ }
+  }, [lang, dir]);
 
   // Auto-advance phase based on auth state
   const effectivePhase: Phase = (() => {
@@ -58,6 +75,8 @@ export default function App() {
     setLang(l);
     setPhase('landing');
   };
+
+  const handleLanguageChange = (l: Lang) => setLang(l);
 
   const handleAuthSuccess = async () => {
     await ensureProfile(lang);
@@ -101,6 +120,7 @@ export default function App() {
     return (
       <LandingPage
         lang={lang}
+        onLanguageChange={handleLanguageChange}
         onLogin={() => setPhase('auth')}
         onTrial={() => setPhase('auth')}
       />
@@ -184,6 +204,18 @@ export default function App() {
               {navItems(lang).find(n => n.id === view)?.label}
             </h2>
           </div>
+          <label className="sr-only" htmlFor="vetray-language">{tr('language', lang)}</label>
+          <select
+            id="vetray-language"
+            value={lang}
+            onChange={(event) => handleLanguageChange(event.target.value as Lang)}
+            className="max-w-[9rem] rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm text-slate-700"
+            aria-label={tr('language', lang)}
+          >
+            {(Object.keys(LANG_LABELS) as Lang[]).map(code => (
+              <option key={code} value={code}>{LANG_LABELS[code].native}</option>
+            ))}
+          </select>
           {output && view !== 'home' && view !== 'caseInput' && view !== 'tests' && view !== 'vaccination' && view !== 'pharmacology' && view !== 'diagnostics' && view !== 'settings' && (
             <div className="hidden sm:flex items-center gap-2 bg-teal-50 px-3 py-1.5 rounded-lg">
               <PawPrint className="w-4 h-4 text-teal-600" />
