@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { Lang, UserRole, SavedCase, Species } from '@/types';
-import { isRTL, USER_ROLES } from '@/types';
+import { isRTL, USER_ROLES, LANG_LABELS } from '@/types';
 import { tr, trRole, trFn } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
@@ -20,7 +20,7 @@ const PREP_LABEL: Record<Lang, string> = {
 export type View = 'home' | 'caseInput' | 'reasoning' | 'hypotheses' | 'evidence' | 'tree' | 'decision' | 'summary' | 'tests'
   | 'vaccination' | 'pharmacology' | 'diagnostics' | 'settings' | 'savedCases';
 
-export function Dashboard({ lang, onNavigate, onSignOut }: { lang: Lang; onNavigate: (v: View) => void; onSignOut: () => void }) {
+export function Dashboard({ lang, onNavigate, onSignOut, onLanguageChange }: { lang: Lang; onNavigate: (v: View) => void; onSignOut: () => void; onLanguageChange: (lang: Lang) => void }) {
   const { user, trialState, daysRemaining } = useAuth();
   const [cases, setCases] = useState<SavedCase[]>([]);
   const dir = isRTL(lang) ? 'rtl' : 'ltr';
@@ -77,6 +77,10 @@ export function Dashboard({ lang, onNavigate, onSignOut }: { lang: Lang; onNavig
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <label className="sr-only" htmlFor="dashboard-language">Language</label>
+            <select id="dashboard-language" value={lang} onChange={e => onLanguageChange(e.target.value as Lang)} aria-label="Choose language" className="max-w-28 bg-white border border-slate-200 text-slate-700 rounded-lg px-2 py-1.5 text-xs">
+              {(Object.keys(LANG_LABELS) as Lang[]).map(code => <option key={code} value={code}>{LANG_LABELS[code].native}</option>)}
+            </select>
             <span className={`px-3 py-1.5 rounded-lg text-xs font-medium ${badge.color}`}>
               {badge.text}
             </span>
