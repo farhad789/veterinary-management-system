@@ -10,7 +10,7 @@ import type {
   ClinicalInput, Species, ReasoningOutput, HypothesisResult,
   ReasoningTreeNode, Lang, SampleCase, UserRole,
 } from '@/types';
-import { isRTL } from '@/types';
+import { isRTL, LANG_LABELS } from '@/types';
 import { runReasoning } from '@/engine/reasoningEngine';
 import { runAllTests, type TestResult } from '@/engine/tests';
 import { clinicalSigns } from '@/knowledge/clinicalSigns';
@@ -194,6 +194,12 @@ export default function App() {
             <h2 className="text-lg font-bold text-slate-800">
               {navItems(lang).find(n => n.id === view)?.label}
             </h2>
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="sr-only" htmlFor="app-language">Language</label>
+            <select id="app-language" value={lang} onChange={e => setLang(e.target.value as Lang)} aria-label="Choose language" className="bg-white border border-slate-200 text-slate-700 rounded-lg px-2 py-2 text-xs">
+              {(Object.keys(LANG_LABELS) as Lang[]).map(code => <option key={code} value={code}>{LANG_LABELS[code].native}</option>)}
+            </select>
           </div>
           {output && view !== 'home' && view !== 'caseInput' && view !== 'tests' && view !== 'vaccination' && view !== 'pharmacology' && view !== 'diagnostics' && view !== 'settings' && (
             <div className="hidden sm:flex items-center gap-2 bg-teal-50 px-3 py-1.5 rounded-lg">
