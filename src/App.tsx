@@ -132,6 +132,7 @@ export default function App() {
     return (
       <AuthScreen
         lang={lang}
+        onLanguageChange={handleLanguageChange}
         onAuthSuccess={handleAuthSuccess}
         onBack={() => setPhase('landing')}
       />
@@ -143,6 +144,7 @@ export default function App() {
     return (
       <RoleSelection
         lang={lang}
+        onLanguageChange={handleLanguageChange}
         onSelect={handleRoleSelect}
         onSkip={() => { setPhase('app'); setView('home'); }}
       />
