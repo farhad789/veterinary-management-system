@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   Brain, Home, FlaskConical, TreePine, AlertTriangle, ClipboardList,
   Plus, Check, X, ChevronRight, ChevronDown, ChevronLeft, FileText,
@@ -10,7 +10,7 @@ import type {
   ClinicalInput, Species, ReasoningOutput, HypothesisResult,
   ReasoningTreeNode, Lang, SampleCase, UserRole,
 } from '@/types';
-import { isRTL } from '@/types';
+import { isRTL, LANG_LABELS } from '@/types';
 import { runReasoning } from '@/engine/reasoningEngine';
 import { runAllTests, type TestResult } from '@/engine/tests';
 import { clinicalSigns } from '@/knowledge/clinicalSigns';
@@ -29,14 +29,24 @@ type Phase = 'language' | 'landing' | 'auth' | 'role' | 'app';
 
 export default function App() {
   const { user, loading, signOut, updateProfile, ensureProfile } = useAuth();
-  const [lang, setLang] = useState<Lang>('fa');
-  const [phase, setPhase] = useState<Phase>('language');
+  const [lang, setLang] = useState<Lang>(() => {
+    try { return (localStorage.getItem('vetray-language') as Lang) || 'fa'; } catch { return 'fa'; }
+  });
+  const [phase, setPhase] = useState<Phase>(() => {
+    try { return localStorage.getItem('vetray-language') ? 'landing' : 'language'; } catch { return 'language'; }
+  });
   const [view, setView] = useState<View>('home');
   const [input, setInput] = useState<ClinicalInput | null>(null);
   const [output, setOutput] = useState<ReasoningOutput | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const dir = isRTL(lang) ? 'rtl' : 'ltr';
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = dir;
+    try { localStorage.setItem('vetray-language', lang); } catch { /* storage may be unavailable */ }
+  }, [lang, dir]);
 
   // Auto-advance phase based on auth state
   const effectivePhase: Phase = (() => {
@@ -103,6 +113,7 @@ export default function App() {
         lang={lang}
         onLogin={() => setPhase('auth')}
         onTrial={() => setPhase('auth')}
+        onLanguageChange={setLang}
       />
     );
   }
@@ -183,6 +194,12 @@ export default function App() {
             <h2 className="text-lg font-bold text-slate-800">
               {navItems(lang).find(n => n.id === view)?.label}
             </h2>
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="sr-only" htmlFor="app-language">Language</label>
+            <select id="app-language" value={lang} onChange={e => setLang(e.target.value as Lang)} aria-label="Choose language" className="bg-white border border-slate-200 text-slate-700 rounded-lg px-2 py-2 text-xs">
+              {(Object.keys(LANG_LABELS) as Lang[]).map(code => <option key={code} value={code}>{LANG_LABELS[code].native}</option>)}
+            </select>
           </div>
           {output && view !== 'home' && view !== 'caseInput' && view !== 'tests' && view !== 'vaccination' && view !== 'pharmacology' && view !== 'diagnostics' && view !== 'settings' && (
             <div className="hidden sm:flex items-center gap-2 bg-teal-50 px-3 py-1.5 rounded-lg">
