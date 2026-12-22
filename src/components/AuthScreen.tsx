@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import type { Lang } from '@/types';
+import { LANG_LABELS } from '@/types';
 import { tr } from '@/lib/i18n';
 import { canUseLocalDemo, useAuth } from '@/lib/auth';
 import { Mail, KeyRound, ArrowRight, ArrowLeft, RefreshCw, AlertCircle, Brain, Shield } from 'lucide-react';
 
-export function AuthScreen({ lang, onAuthSuccess, onBack }: { lang: Lang; onAuthSuccess: () => void; onBack: () => void }) {
+export function AuthScreen({ lang, onLanguageChange, onAuthSuccess, onBack }: { lang: Lang; onLanguageChange: (lang: Lang) => void; onAuthSuccess: () => void; onBack: () => void }) {
   const { signInWithOtp, verifyOtp, enterDemoMode, ensureProfile } = useAuth();
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
@@ -83,6 +84,7 @@ export function AuthScreen({ lang, onAuthSuccess, onBack }: { lang: Lang; onAuth
       </div>
 
       <div className="relative max-w-md w-full">
+        <div className="flex justify-end mb-3"><label className="sr-only" htmlFor="auth-language">{tr('language', lang)}</label><select id="auth-language" value={lang} onChange={e => onLanguageChange(e.target.value as Lang)} className="rounded-lg border border-white/20 bg-slate-800 px-3 py-2 text-sm text-white">{(Object.keys(LANG_LABELS) as Lang[]).map(code => <option key={code} value={code}>{LANG_LABELS[code].native}</option>)}</select></div>
         <div className="text-center mb-6">
           <div className="inline-flex items-center justify-center w-14 h-14 bg-teal-500/20 rounded-2xl mb-3">
             <Brain className="w-8 h-8 text-teal-400" />
