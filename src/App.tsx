@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   Brain, Home, FlaskConical, TreePine, AlertTriangle, ClipboardList,
   Plus, Check, X, ChevronRight, ChevronDown, ChevronLeft, FileText,
@@ -29,14 +29,24 @@ type Phase = 'language' | 'landing' | 'auth' | 'role' | 'app';
 
 export default function App() {
   const { user, loading, signOut, updateProfile, ensureProfile } = useAuth();
-  const [lang, setLang] = useState<Lang>('fa');
-  const [phase, setPhase] = useState<Phase>('language');
+  const [lang, setLang] = useState<Lang>(() => {
+    try { return (localStorage.getItem('vetray-language') as Lang) || 'fa'; } catch { return 'fa'; }
+  });
+  const [phase, setPhase] = useState<Phase>(() => {
+    try { return localStorage.getItem('vetray-language') ? 'landing' : 'language'; } catch { return 'language'; }
+  });
   const [view, setView] = useState<View>('home');
   const [input, setInput] = useState<ClinicalInput | null>(null);
   const [output, setOutput] = useState<ReasoningOutput | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const dir = isRTL(lang) ? 'rtl' : 'ltr';
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = dir;
+    try { localStorage.setItem('vetray-language', lang); } catch { /* storage may be unavailable */ }
+  }, [lang, dir]);
 
   // Auto-advance phase based on auth state
   const effectivePhase: Phase = (() => {
@@ -103,6 +113,7 @@ export default function App() {
         lang={lang}
         onLogin={() => setPhase('auth')}
         onTrial={() => setPhase('auth')}
+        onLanguageChange={setLang}
       />
     );
   }
@@ -195,7 +206,7 @@ export default function App() {
         </header>
 
         <main className="flex-1 overflow-auto p-4 lg:p-8">
-          {view === 'home' && <Dashboard lang={lang} onNavigate={setView} onSignOut={handleSignOut} />}
+          {view === 'home' && <Dashboard lang={lang} onNavigate={setView} onSignOut={handleSignOut} onLanguageChange={setLang} />}
           {view === 'caseInput' && <CaseInputView lang={lang} onRun={handleRun} onLoadSample={(c) => { setInput(c); setView('caseInput'); }} initialInput={input} />}
           {view === 'reasoning' && (output ? <ReasoningView output={output} lang={lang} onBack={() => setView('caseInput')} onNavigate={setView} /> : <NoOutputView lang={lang} onStart={() => setView('caseInput')} />)}
           {view === 'hypotheses' && (output ? <HypothesesView output={output} lang={lang} /> : <NoOutputView lang={lang} onStart={() => setView('caseInput')} />)}
