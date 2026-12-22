@@ -1,9 +1,9 @@
 import type { Lang, UserRole } from '@/types';
-import { USER_ROLES, isRTL } from '@/types';
+import { USER_ROLES, isRTL, LANG_LABELS } from '@/types';
 import { tr, trRole } from '@/lib/i18n';
 import { Brain, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 
-export function RoleSelection({ lang, onSelect, onSkip }: { lang: Lang; onSelect: (role: UserRole) => void; onSkip: () => void }) {
+export function RoleSelection({ lang, onLanguageChange, onSelect, onSkip }: { lang: Lang; onLanguageChange: (lang: Lang) => void; onSelect: (role: UserRole) => void; onSkip: () => void }) {
   const dir = isRTL(lang) ? 'rtl' : 'ltr';
   const ForwardIcon = dir === 'rtl' ? ChevronLeft : ChevronRight;
 
@@ -15,6 +15,7 @@ export function RoleSelection({ lang, onSelect, onSkip }: { lang: Lang; onSelect
       </div>
 
       <div className="relative max-w-3xl w-full">
+        <div className="flex justify-end mb-3"><label className="sr-only" htmlFor="role-language">{tr('language', lang)}</label><select id="role-language" value={lang} onChange={e => onLanguageChange(e.target.value as Lang)} className="rounded-lg border border-white/20 bg-slate-800 px-3 py-2 text-sm text-white">{(Object.keys(LANG_LABELS) as Lang[]).map(code => <option key={code} value={code}>{LANG_LABELS[code].native}</option>)}</select></div>
         <div className="text-center mb-6">
           <div className="inline-flex items-center justify-center w-14 h-14 bg-teal-500/20 rounded-2xl mb-3">
             <Brain className="w-8 h-8 text-teal-400" />
