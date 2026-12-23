@@ -115,7 +115,7 @@ export function LandingPage({ lang, onLogin, onTrial, onLanguageChange }: { lang
               {(Object.keys(LANG_LABELS) as Lang[]).map(code => <option key={code} value={code} className="text-slate-900">{LANG_LABELS[code].native}</option>)}
             </select>
             <a
-              href={`/media/?lang=${lang}`
+              href={`/media/?lang=${lang}`}
               className="px-3 py-2 text-teal-300 hover:text-white text-sm font-medium transition"
             >
               {lang === 'fa' ? 'مجله و مقالات' : 'Insights & Media'}
