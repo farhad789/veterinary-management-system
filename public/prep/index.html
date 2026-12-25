@@ -71,6 +71,9 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
 .save { background: none; border: 0; color: var(--muted); font-size: 14px; padding: 4px 8px; }
 .save[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
 @media (max-width: 380px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+#app { display: flex; flex-direction: column; gap: 14px; }
+header { flex-wrap: wrap; }
+.lang { flex-shrink: 0; }
 </style>
 </head>
 <body>
@@ -86,6 +89,7 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
   <p class="note" id="disc"></p>
 </div>
 <script src="bank.js"></script>
+<script src="bank.navle.js"></script>
 <script src="bank.en.js"></script>
 <script src="bank.ar.js"></script>
 <script>
@@ -94,7 +98,7 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
   var TX = { en: window.VETRAY_PREP_EN || {}, ar: window.VETRAY_PREP_AR || {} };
   var T = {
     fa: { title: "آمادگی آزمون دامپزشکی", sub: "بانک سؤال دامپزشکی", back: "بازگشت به سایت",
-      lead: "سؤال را جواب بدهید، همان لحظه پاسخ و توضیح را ببینید. اشتباه‌ها خودکار برای مرور ذخیره می‌شوند.",
+      lead: "سؤال را جواب بدهید، همان لحظه پاسخ و توضیح را ببینید. اشتباه‌ها خودکار برای مرور ذخیره می‌شوند. سؤال‌ها به انگلیسی‌اند (زبان آزمون). توضیح پاسخ به فارسی است.",
       answered: "پاسخ داده", accuracy: "درستی", review: "برای مرور", saved: "نشان‌شده",
       startMixed: "شروع تمرین مخلوط", byTopic: "تمرین بر اساس موضوع", seenOf: function (a, b) { return a + " از " + b + " سؤال دیده‌اید"; },
       tools: "ابزارهای آمادگی", daily: "سؤال روز", dailySub: "یک سؤال تازه برای هر روز",
@@ -108,9 +112,10 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
       correctAns: "پاسخ درست: ", reviewWrong: "مرور اشتباه‌ها", home: "صفحه‌ی اصلی",
       noBank: "بانک سؤال بارگذاری نشد.",
       disc: "این سؤال‌ها برای آموزش دانشجویان و همکاران است و جایگزین معاینه یا تجویز دامپزشک نیست.",
-      cats: { large: "دام بزرگ", small: "دام کوچک", vaccine: "واکسن و ایمنی زیستی" } },
+      navle: "آمادگی NAVLE", mock: "آزمون آزمایشی NAVLE", basics: "مطالب پایه",
+      cats: { canine: "سگ", feline: "گربه", equine: "اسب", bovine: "گاو", porcine: "خوک", smallrum: "گوسفند و بز", other: "سایر گونه‌ها", general: "عمومی و بهداشت", large: "دام بزرگ", small: "دام کوچک", vaccine: "واکسن و ایمنی زیستی" } },
     en: { title: "Veterinary exam prep", sub: "Veterinary question bank", back: "Back to site",
-      lead: "Answer a question and see the answer and explanation right away. Mistakes are saved for review.",
+      lead: "Answer a question and see the answer and explanation right away. Mistakes are saved for review. NAVLE-style practice questions written by VetRay, weighted by species like the ICVA blueprint. Not real exam items.",
       answered: "Answered", accuracy: "Correct", review: "To review", saved: "Starred",
       startMixed: "Start mixed practice", byTopic: "Practice by topic", seenOf: function (a, b) { return a + " of " + b + " questions seen"; },
       tools: "Prep tools", daily: "Question of the day", dailySub: "One new question every day",
@@ -124,9 +129,10 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
       correctAns: "Correct answer: ", reviewWrong: "Review mistakes", home: "Home",
       noBank: "The question bank did not load.",
       disc: "These questions are for teaching students and colleagues. They do not replace an examination or a veterinarian's prescription.",
-      cats: { large: "Large animal", small: "Small animal", vaccine: "Vaccines and biosecurity" } },
+      navle: "NAVLE prep", mock: "NAVLE mock exam", basics: "Basics",
+      cats: { canine: "Canine", feline: "Feline", equine: "Equine", bovine: "Bovine", porcine: "Porcine", smallrum: "Ovine and caprine", other: "Other species", general: "General and public health", large: "Large animal", small: "Small animal", vaccine: "Vaccines and biosecurity" } },
     ar: { title: "الاستعداد لامتحان الطب البيطري", sub: "بنك أسئلة الطب البيطري", back: "العودة إلى الموقع",
-      lead: "أجب عن السؤال وشاهد الإجابة والشرح فورًا. تُحفظ أخطاؤك تلقائيًا للمراجعة.",
+      lead: "أجب عن السؤال وشاهد الإجابة والشرح فورًا. تُحفظ أخطاؤك تلقائيًا للمراجعة. الأسئلة بالإنجليزية (لغة الامتحان) مع شرح بالإنجليزية.",
       answered: "تمت الإجابة", accuracy: "الصحيحة", review: "للمراجعة", saved: "المميّزة",
       startMixed: "ابدأ تدريبًا متنوعًا", byTopic: "تدرّب حسب الموضوع", seenOf: function (a, b) { return "شاهدت " + a + " من " + b + " سؤالًا"; },
       tools: "أدوات الاستعداد", daily: "سؤال اليوم", dailySub: "سؤال جديد كل يوم",
@@ -140,10 +146,16 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
       correctAns: "الإجابة الصحيحة: ", reviewWrong: "مراجعة الأخطاء", home: "الرئيسية",
       noBank: "تعذر تحميل بنك الأسئلة.",
       disc: "هذه الأسئلة للتعليم للطلاب والزملاء، ولا تغني عن فحص الطبيب البيطري أو وصفته.",
-      cats: { large: "الحيوانات الكبيرة", small: "الحيوانات الصغيرة", vaccine: "اللقاحات والأمان الحيوي" } }
+      navle: "التحضير لامتحان NAVLE", mock: "اختبار NAVLE تجريبي", basics: "أساسيات",
+      cats: { canine: "الكلاب", feline: "القطط", equine: "الخيول", bovine: "الأبقار", porcine: "الخنازير", smallrum: "الأغنام والماعز", other: "أنواع أخرى", general: "عام وصحة عامة", large: "الحيوانات الكبيرة", small: "الحيوانات الصغيرة", vaccine: "اللقاحات والأمان الحيوي" } }
   };
   var DIR = { fa: "rtl", ar: "rtl", en: "ltr" };
   var LOCALE = { fa: "fa-IR", ar: "en-US", en: "en-US" };
+  var NAVLE = window.VETRAY_NAVLE || [];
+  var BASIC = BANK.slice(); BANK = BANK.concat(NAVLE);
+  var QUOTA = { canine: 8, feline: 7, equine: 4, bovine: 4, porcine: 2, smallrum: 1, other: 3, general: 1 };
+  var MOCK_SECONDS = 33 * 60;
+  function mockList() { var out = []; Object.keys(QUOTA).forEach(function (c) { out = out.concat(shuffle(NAVLE.filter(function (q) { return q.cat === c; })).slice(0, QUOTA[c])); }); return shuffle(out); }
   var KEY = "vetray_prep_v1", EXAM_COUNT = 10, EXAM_SECONDS = 12 * 60;
   var app = document.getElementById("app");
 
@@ -159,6 +171,7 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
   function t() { return T[lang]; }
   function fa(n) { return Number(n).toLocaleString(LOCALE[lang]); }
   function qt(q) {
+    if (q.navle) return { q: q.q, o: q.o, e: lang === "fa" ? q.f : q.e };
     if (lang === "fa" || !TX[lang][q.id]) return { q: q.q, o: q.o, e: q.e };
     return TX[lang][q.id];
   }
@@ -233,26 +246,29 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
     if (disabled) b.disabled = true;
     return b;
   }
+  function card(cat) {
+    var c = catStats(cat), L = t();
+    return h("button", { class: "card", onclick: function () { start("practice", shuffle(BANK.filter(function (q) { return q.cat === cat; }))); } }, [
+      h("strong", {}, L.cats[cat]), h("span", {}, L.seenOf(fa(c.done), fa(c.n))),
+      h("div", { class: "bar" }, [h("i", { style: "width:" + (c.n ? Math.round(c.done * 100 / c.n) : 0) + "%" })])
+    ]);
+  }
   function home() {
     var x = totals(), L = t();
     render([
-      h("h1", {}, L.title),
+      h("h1", {}, L.navle),
       h("p", { class: "lead" }, L.lead),
       h("div", { class: "stats" }, [stat(fa(x.answered), L.answered), stat(fa(x.pct) + (lang === "en" ? "%" : "٪"), L.accuracy), stat(fa(S.wrong.length), L.review), stat(fa(S.saved.length), L.saved)]),
-      h("button", { class: "primary", onclick: function () { start("practice", shuffle(BANK)); } }, L.startMixed),
+      h("button", { class: "primary", onclick: function () { start("mock", mockList()); } }, L.mock + " (" + fa(30) + " / " + fa(33) + "′)"),
+      h("button", { class: "ghost", onclick: function () { start("practice", shuffle(NAVLE)); } }, L.startMixed),
       h("h2", {}, L.byTopic),
-      h("div", { class: "grid" }, Object.keys(L.cats).map(function (cat) {
-        var c = catStats(cat);
-        return h("button", { class: "card", onclick: function () { start("practice", shuffle(BANK.filter(function (q) { return q.cat === cat; }))); } }, [
-          h("strong", {}, L.cats[cat]),
-          h("span", {}, L.seenOf(fa(c.done), fa(c.n))),
-          h("div", { class: "bar" }, [h("i", { style: "width:" + (c.n ? Math.round(c.done * 100 / c.n) : 0) + "%" })])
-        ]);
-      })),
+      h("div", { class: "grid" }, Object.keys(QUOTA).map(card)),
+      h("h2", {}, L.basics),
+      h("div", { class: "grid" }, ["large", "small", "vaccine"].map(card)),
       h("h2", {}, L.tools),
       h("div", { class: "grid" }, [
-        tool(L.daily, L.dailySub, function () { start("daily", [BANK[dayIndex() % BANK.length]]); }),
-        tool(L.exam, L.examSub(fa(EXAM_COUNT), fa(12)), function () { start("exam", shuffle(BANK).slice(0, EXAM_COUNT)); }),
+        tool(L.daily, L.dailySub, function () { start("daily", [NAVLE[dayIndex() % NAVLE.length]]); }),
+        tool(L.exam, L.examSub(fa(EXAM_COUNT), fa(12)), function () { start("exam", shuffle(NAVLE).slice(0, EXAM_COUNT)); }),
         tool(L.rev, S.wrong.length ? L.revSub(fa(S.wrong.length)) : L.revNone, function () { start("review", shuffle(S.wrong.map(byId).filter(Boolean))); }, !S.wrong.length),
         tool(L.sav, S.saved.length ? L.savSub(fa(S.saved.length)) : L.savNone, function () { start("saved", shuffle(S.saved.map(byId).filter(Boolean))); }, !S.saved.length)
       ])
@@ -263,15 +279,15 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
   var run = null;
   function start(mode, list) {
     if (!list.length) return home();
-    run = { mode: mode, list: list, i: 0, answers: [], left: EXAM_SECONDS };
+    run = { mode: mode, list: list, i: 0, answers: [], left: mode === "mock" ? MOCK_SECONDS : EXAM_SECONDS };
     question();
   }
   function question() {
-    var q = run.list[run.i], X = qt(q), L = t(), exam = run.mode === "exam";
+    var q = run.list[run.i], X = qt(q), L = t(), exam = run.mode === "exam" || run.mode === "mock";
     var order = shuffle([0, 1, 2, 3].slice(0, q.o.length)), picked = null, locked = false;
     var timerEl = exam ? h("span", { class: "timer" }, mmss(run.left)) : null;
     var optBtns = order.map(function (oi) {
-      var b = h("button", { class: "opt", "aria-pressed": "false", onclick: function () { choose(oi); } }, X.o[oi]);
+      var b = h("button", { class: "opt", dir: "auto", "aria-pressed": "false", onclick: function () { choose(oi); } }, X.o[oi]);
       b._oi = oi; return b;
     });
     var feedback = h("div", {});
@@ -294,7 +310,7 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
       record(q, ok, run.mode);
       run.answers.push({ q: q, picked: oi, ok: ok });
       optBtns.forEach(function (b) { b.disabled = true; if (b._oi === q.a) b.classList.add("ok"); else if (b._oi === oi) b.classList.add("bad"); });
-      feedback.appendChild(h("div", { class: "expl " + (ok ? "ok" : "bad") }, [h("b", {}, ok ? L.right : L.wrongShown), X.e]));
+      feedback.appendChild(h("div", { class: "expl " + (ok ? "ok" : "bad") }, [h("b", {}, ok ? L.right : L.wrongShown), h("div", { dir: "auto" }, X.e)]));
       nextBtn.disabled = false; nextBtn.focus();
     }
     function next() {
@@ -308,7 +324,7 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
     }
     render([
       h("div", { class: "top" }, [h("span", { class: "tag" }, L.cats[q.cat]), h("span", {}, L.of(fa(run.i + 1), fa(run.list.length))), timerEl || h("span", {}, "")]),
-      h("div", { class: "qbox" }, [h("p", {}, X.q)]),
+      h("div", { class: "qbox" }, [h("p", { dir: "auto" }, X.q)]),
       h("div", { class: "opts" }, optBtns),
       feedback,
       h("div", { class: "row" }, [saveBtn, nextBtn]),
@@ -338,15 +354,15 @@ h1, h2 { margin: 0; text-wrap: balance; } h1 { font-size: 22px; } h2 { font-size
         return h("div", { class: "card" }, [h("strong", {}, L.cats[c]), h("span", {}, L.catRight(fa(perCat[c].ok), fa(perCat[c].n)))]);
       }))
     ];
-    if (run.mode === "exam" && (wrong.length || unanswered.length)) {
+    if ((run.mode === "exam" || run.mode === "mock") && (wrong.length || unanswered.length)) {
       nodes.push(h("h2", {}, L.reviewAnswers));
       nodes.push(h("div", { class: "list" }, wrong.map(function (a) { return a.q; }).concat(unanswered).map(function (q) {
         var X = qt(q);
-        return h("div", { class: "expl bad" }, [h("b", {}, X.q), L.correctAns + X.o[q.a] + ". " + X.e]);
+        return h("div", { class: "expl bad" }, [h("b", { dir: "auto" }, X.q), h("div", { dir: "auto" }, L.correctAns + X.o[q.a]), h("div", { dir: "auto" }, X.e)]);
       })));
     }
     nodes.push(h("div", { class: "row" }, [
-      wrong.length && run.mode !== "exam" ? h("button", { class: "ghost", onclick: function () { start("review", shuffle(S.wrong.map(byId).filter(Boolean))); } }, L.reviewWrong) : h("span", {}, ""),
+      wrong.length && run.mode !== "exam" && run.mode !== "mock" ? h("button", { class: "ghost", onclick: function () { start("review", shuffle(S.wrong.map(byId).filter(Boolean))); } }, L.reviewWrong) : h("span", {}, ""),
       h("button", { class: "primary", onclick: home }, L.home)
     ]));
     render(nodes);

@@ -12,13 +12,13 @@ import {
 } from 'lucide-react';
 
 const QUIZ_TEXT: Record<Lang, { title: string; desc: string; start: string; prep: string }> = {
-  fa: { title: 'کوییز بالینی کوچک‌دامی و بزرگ‌دامی', desc: '۷ کیس کوتاه برای هر مسیر. پاسخ و توضیح را همان لحظه ببینید.', start: 'شروع کوییز', prep: 'بانک سؤال و آمادگی آزمون' },
-  en: { title: 'Small and large animal clinical quiz', desc: '7 short cases per track. See the answer and explanation right away.', start: 'Start the quiz', prep: 'Question bank and exam prep' },
-  ar: { title: 'اختبار سريري للحيوانات الصغيرة والكبيرة', desc: '7 حالات قصيرة لكل مسار. شاهد الإجابة والشرح فورًا.', start: 'ابدأ الاختبار', prep: 'بنك الأسئلة والاستعداد للامتحان' },
-  tr: { title: 'Küçük ve büyük hayvan klinik sınavı', desc: 'Her parkur için 7 kısa vaka. Cevabı ve açıklamayı hemen görün.', start: 'Sınava başla', prep: 'Soru bankası ve sınav hazırlığı' },
-  fr: { title: 'Quiz clinique petits et grands animaux', desc: '7 cas courts par parcours. Voyez la réponse et l’explication tout de suite.', start: 'Commencer le quiz', prep: 'Banque de questions et préparation aux examens' },
-  es: { title: 'Cuestionario clínico de animales pequeños y grandes', desc: '7 casos cortos por ruta. Vea la respuesta y la explicación al instante.', start: 'Empezar el cuestionario', prep: 'Banco de preguntas y preparación de exámenes' },
-  de: { title: 'Klinisches Quiz für Klein- und Großtiere', desc: '7 kurze Fälle pro Bereich. Antwort und Erklärung sofort sehen.', start: 'Quiz starten', prep: 'Fragenbank und Prüfungsvorbereitung' },
+  fa: { title: 'کوییز بالینی کوچک‌دامی و بزرگ‌دامی', desc: '۷ کیس کوتاه برای هر مسیر. پاسخ و توضیح را همان لحظه ببینید.', start: 'شروع کوییز', prep: 'آمادگی آزمون NAVLE' },
+  en: { title: 'Small and large animal clinical quiz', desc: '7 short cases per track. See the answer and explanation right away.', start: 'Start the quiz', prep: 'NAVLE exam prep' },
+  ar: { title: 'اختبار سريري للحيوانات الصغيرة والكبيرة', desc: '7 حالات قصيرة لكل مسار. شاهد الإجابة والشرح فورًا.', start: 'ابدأ الاختبار', prep: 'التحضير لامتحان NAVLE' },
+  tr: { title: 'Küçük ve büyük hayvan klinik sınavı', desc: 'Her parkur için 7 kısa vaka. Cevabı ve açıklamayı hemen görün.', start: 'Sınava başla', prep: 'NAVLE sınav hazırlığı' },
+  fr: { title: 'Quiz clinique petits et grands animaux', desc: '7 cas courts par parcours. Voyez la réponse et l’explication tout de suite.', start: 'Commencer le quiz', prep: 'Préparation au NAVLE' },
+  es: { title: 'Cuestionario clínico de animales pequeños y grandes', desc: '7 casos cortos por ruta. Vea la respuesta y la explicación al instante.', start: 'Empezar el cuestionario', prep: 'Preparación para el NAVLE' },
+  de: { title: 'Klinisches Quiz für Klein- und Großtiere', desc: '7 kurze Fälle pro Bereich. Antwort und Erklärung sofort sehen.', start: 'Quiz starten', prep: 'NAVLE-Vorbereitung' },
 };
 
 export function LandingPage({ lang, onLogin, onTrial, onLanguageChange }: { lang: Lang; onLogin: () => void; onTrial: () => void; onLanguageChange: (lang: Lang) => void }) {
@@ -94,7 +94,7 @@ export function LandingPage({ lang, onLogin, onTrial, onLanguageChange }: { lang
     <div dir={dir} className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800">
       {/* Purpose banner (always English) */}
       <div dir="ltr" lang="en" className="bg-teal-600/20 border-b border-teal-500/30 px-4 py-2 text-center text-sm text-teal-100">
-        This site is designed for novel exams and to help livestock farmers make critical decisions in crisis situations.
+        This site is designed for NAVLE exam preparation and to help livestock farmers make critical decisions in crisis situations.
       </div>
 
       {/* Nav */}
