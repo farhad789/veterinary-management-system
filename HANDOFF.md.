@@ -6,6 +6,8 @@ Keep it short. Rewrite the "Current state" sections each time. Only the Log grow
 
 ## Current state
 
+**NAVLE prep (branch `change/navle-prep`, NOT merged):** Owner said the site's current goal is quizzes and NAVLE preparation. `public/prep/` is now the NAVLE hub: 40 original NAVLE-style questions in `bank.navle.js` (English stem, EN/FA explanation), practice by species, 30-question 33-minute mock weighted like the ICVA blueprint, earlier 28 questions kept under "Basics". Landing banner and prep link now say NAVLE ("novel" was a misreading of NAVLE). ALL NEW QUESTIONS NEED THE OWNER'S VETERINARY REVIEW. Next: owner reviews, merges, syncs in Bolt and publishes; then grow the bank.
+
 **Goal right now:** Build VetRay as both a veterinary decision-support product and a bilingual editorial media brand covering veterinary medicine, animal health, AI, software and practical technology. Keep the product/auth/database intact; keep FarmProfit private and preserve its existing handoff constraints.
 
 **VetRay Insights editorial media (branch `change/vetray-editorial-media`, NOT merged):** Added a standalone static media hub under `public/media/` covering veterinary medicine, animal health/nutrition, AI and digital veterinary tools, software/automation, veterinary business, and research explainers. Added an opening editorial article on responsible AI use in veterinary practice, plus Advertise, Write for Us and Editorial Policy pages. The landing page now links to Insights & Media (Persian label: «مجله و مقالات»). Pages are lightweight, responsive and independent of Supabase/auth; no new dependencies or database changes. Canonical URLs are intentionally omitted until the production hostname is confirmed. The media hub supports Persian/English copy on its homepage; article and policy pages are English for this first release. Advertiser page deliberately makes no unverified traffic, DA/DR or rate-card claims and explains sponsored-link disclosure. Dedicated advertiser and contributor contact channels are not yet configured; the pages disclose this clearly rather than inventing an email or form. No build, mobile or browser test has been run in this hosted GitHub-only pass. Preview and review the branch before merging; do not claim it is live.
@@ -68,6 +70,7 @@ Keep it short. Rewrite the "Current state" sections each time. Only the Log grow
 - The bilingual clinical quiz is approved and lives on `main` under `public/quiz/`.
 
 ## Owner's latest instruction
+> (2026-12-25) Use the prompts from a GitHub system-prompts repo and shape the site as well as possible; current goal: quizzes and NAVLE exam preparation.
 > (2026-12-18) Add changes like the exam-prep sites (VetPrep/Zuku style) to my site, so I can see them in the Netlify deploy preview.
 > (2026-11-19) Continue and update GitHub so I can see it in Bolt, in line with this handoff.
 > (2026-11-18) Make designs like the shared video for the site, based on the site; build the knowledge in this order: skill, then theory, then data.
@@ -78,6 +81,7 @@ Keep it short. Rewrite the "Current state" sections each time. Only the Log grow
 ## Log (newest first)
 Format: `YYYY-MM-DD HH:MM | agent name | what I did | files changed | what the next agent should do`
 
+- 2026-12-25 | Claude | Turned exam prep into a NAVLE hub on `change/navle-prep`; typecheck, build, smoke test and 375px check pass | `public/prep/*`, `src/components/LandingPage.tsx`, `HANDOFF.md.` | Owner reviews the 40 questions, then merge and publish.
 - 2026-12-21 | ChatGPT | Created the VetRay Insights editorial-media foundation on branch `change/vetray-editorial-media`: media hub, AI-in-veterinary-practice article, advertiser information, contributor guidelines, editorial policy, and landing-page link; no auth, database, or deployment changes; build and browser checks remain pending | `public/media/**`, `src/components/LandingPage.tsx`, `HANDOFF.md.` | Open the PR deploy preview, verify mobile/RTL and content; configure a verified business contact before accepting sponsorships, then owner approves merge and publication.
 
 - 2026-12-18 | Claude | Localized the landing quiz section and Dashboard tile to 7 languages and added English and Arabic to the prep page on branch `change/quiz-languages`; typecheck, build and smoke test pass. Production Netlify deploy still NOT done: `netlify-mcp.netlify.app` is blocked in this environment (403) and production deploys come from Bolt (api) | `public/prep/*`, `src/components/LandingPage.tsx`, `src/components/Dashboard.tsx`, `HANDOFF.md.` | Owner reviews EN/AR text, merges, then syncs in Bolt and clicks Publish.
